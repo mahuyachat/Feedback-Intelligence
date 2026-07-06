@@ -1336,7 +1336,7 @@ function CreateSurveyDesign({
                         <label key={opt.v}
                           className={cn('flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors', d.welcomeMode === opt.v ? 'border-[#126bce] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]')}>
                           <input type="radio" name="welcomeMode" value={opt.v} checked={d.welcomeMode === opt.v}
-                            onChange={() => set('welcomeMode', opt.v)} className="sr-only"/>
+                            onChange={() => set('welcomeMode', opt.v as 'with-optout' | 'without-optout' | 'none')} className="sr-only"/>
                           <div className={cn('flex-shrink-0 mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center', d.welcomeMode === opt.v ? 'border-[#126bce]' : 'border-[#CBD5E1]')}>
                             {d.welcomeMode === opt.v && <div className="w-2 h-2 rounded-full bg-[#126bce]"/>}
                           </div>
