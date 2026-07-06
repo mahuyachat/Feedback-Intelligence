@@ -292,10 +292,10 @@ export function TopicDrilldown({ topicId, cardStatuses, approvedAt, onBack, onAp
         </div>
 
         {/* Sparkline — pure SVG, no recharts */}
-        {topic.sparkline.some(d => d.cc > 0 || d.social > 0) && (
+        {topic.sparkline.some(d => d.cc > 0 || (d.twitter + d.facebook + d.reddit + d.instagram) > 0) && (
           <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '20px 24px' }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', marginBottom: 16 }}>7-day Volume Trend</div>
-            <SparklineChart data={topic.sparkline} showCc={topic.ccVolume > 0} showSocial={topic.socialVolume > 0} />
+            <SparklineChart data={topic.sparkline.map(d => ({ day: d.day, cc: d.cc, social: d.twitter + d.facebook + d.reddit + d.instagram }))} showCc={topic.ccVolume > 0} showSocial={topic.socialVolume > 0} />
           </div>
         )}
 
@@ -386,7 +386,7 @@ export function TopicDrilldown({ topicId, cardStatuses, approvedAt, onBack, onAp
 
         {/* Why this is a blind spot callout */}
         {topic.zone === 'blind-spot' && linkedCard && (() => {
-          const rc = ROOT_CAUSE_CONFIG[linkedCard.rootCausePattern]
+          const rc = ROOT_CAUSE_CONFIG[linkedCard.rootCausePattern!]
           return (
             <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: '20px 24px' }}>
               <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748b', marginBottom: 12 }}>

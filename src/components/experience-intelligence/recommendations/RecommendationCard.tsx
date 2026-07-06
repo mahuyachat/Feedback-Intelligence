@@ -79,7 +79,7 @@ export function RecommendationCard({ card, status, onApprove, onDismiss }: Props
 
           {/* Root cause pattern badge */}
           {(() => {
-            const rc = ROOT_CAUSE_CONFIG[card.rootCausePattern]
+            const rc = ROOT_CAUSE_CONFIG[card.rootCausePattern!]
             return (
               <div style={{
                 display: 'flex', alignItems: 'flex-start', gap: 10,

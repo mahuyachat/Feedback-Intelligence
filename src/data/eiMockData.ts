@@ -440,7 +440,7 @@ export const TOPICS: Topic[] = [
     ccScore: 1716, socialScore: 0,
     trend: 'up', trendPct: 19,
     zone: 'private-signal',
-    sentiment: { cc: -0.48, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
+    sentiment: { cc: -0.48, social: 0 },
     category: 'Billing',
     sparkline: [
       { day: 'Mon', cc: 1600, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
@@ -468,7 +468,7 @@ export const TOPICS: Topic[] = [
     ccScore: 1368, socialScore: 0,
     trend: 'stable', trendPct: 2,
     zone: 'private-signal',
-    sentiment: { cc: -0.42, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
+    sentiment: { cc: -0.42, social: 0 },
     category: 'Billing',
     sparkline: [
       { day: 'Mon', cc: 1490, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
@@ -496,7 +496,7 @@ export const TOPICS: Topic[] = [
     ccScore: 686, socialScore: 0,
     trend: 'down', trendPct: -8,
     zone: 'private-signal',
-    sentiment: { cc: -0.38, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
+    sentiment: { cc: -0.38, social: 0 },
     category: 'Loyalty',
     sparkline: [
       { day: 'Mon', cc: 1060, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
@@ -524,7 +524,7 @@ export const TOPICS: Topic[] = [
     ccScore: 498, socialScore: 0,
     trend: 'stable', trendPct: 1,
     zone: 'private-signal',
-    sentiment: { cc: -0.22, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
+    sentiment: { cc: -0.22, social: 0 },
     category: 'Loyalty',
     sparkline: [
       { day: 'Mon', cc: 820, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
@@ -552,7 +552,7 @@ export const TOPICS: Topic[] = [
     ccScore: 561, socialScore: 0,
     trend: 'up', trendPct: 15,
     zone: 'private-signal',
-    sentiment: { cc: -0.74, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
+    sentiment: { cc: -0.74, social: 0 },
     category: 'Accessibility',
     sparkline: [
       { day: 'Mon', cc: 520, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
@@ -580,7 +580,7 @@ export const TOPICS: Topic[] = [
     ccScore: 228, socialScore: 0,
     trend: 'stable', trendPct: 0,
     zone: 'private-signal',
-    sentiment: { cc: -0.62, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
+    sentiment: { cc: -0.62, social: 0 },
     category: 'Safety',
     sparkline: [
       { day: 'Mon', cc: 238, twitter: 0, facebook: 0, reddit: 0, instagram: 0 },
