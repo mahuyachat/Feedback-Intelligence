@@ -11,6 +11,7 @@ import { InteractionPage } from './pages/InteractionPage'
 // @ts-ignore — self-contained JSX emulator (phone survey) brought from nice_world
 import FeedbackIntelligenceDemo from './components/FeedbackIntelligenceDemo'
 import { CampaignMonitorPage } from './pages/CampaignMonitorPage'
+import { SurveyTemplatesPage } from './pages/SurveyTemplatesPage'
 import { SurveyCampaignMonitoringPage } from './pages/SurveyCampaignMonitoringPage'
 import { SurveyDetailPage } from './pages/SurveyDetailPage'
 import { CampaignInsightDashboard } from './components/feedback-intelligence/CampaignInsightDashboard'
@@ -596,6 +597,8 @@ export default function App() {
             />
           </div>
         )
+      ) : fiSection === 'designs' ? (
+        <SurveyTemplatesPage />
       ) : (
         <iframe
           key={fiSection}

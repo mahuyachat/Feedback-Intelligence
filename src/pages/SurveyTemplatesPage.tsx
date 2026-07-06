@@ -1,0 +1,1785 @@
+import { useState, useRef, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom'
+import { cn } from '@/lib/utils'
+
+/* ============================================================
+ * Survey Templates Page — TypeScript port of lyra/designs.jsx
+ * Manages its own internal navigation: list → detail / create / edit
+ * ============================================================ */
+
+// ── Types ──────────────────────────────────────────────────────────────────────
+
+interface SurveyDesign {
+  id: string
+  name: string
+  description: string
+  channel: 'Digital' | 'IVR'
+  surveyType?: string
+  displayStyle: string
+  listPickerLabel: string
+  aiQuestions: boolean
+  maxQuestions?: number
+  freeText?: string
+  welcomeMode: 'with-optout' | 'without-optout' | 'none'
+  welcomeMessage: string
+  buttonToStart: string
+  buttonToOptOut: string
+  defaultScaleQuestion: string
+  defaultCommentQuestion: string
+  expiryMinutes: number
+  realtimeAlerts: boolean
+  usedBy?: number
+  updated: string
+  owner: string
+  isDefault?: boolean
+  isNew?: boolean
+  questionModeDigital: 'ai' | 'standard'
+  questionModeIVR: 'ai' | 'standard'
+  standardQuestionsDigital: QuestionItem[]
+  standardQuestionsIVR: QuestionItem[]
+  sendGenericQuestion?: boolean
+}
+
+interface QuestionItem {
+  id: string
+  editedText?: string
+  scaleLabels: string[]
+  yesnoLabels?: string[]
+  displayStyle?: string
+  menuLabel?: string
+  fallbackText: string
+}
+
+interface QuestionDef {
+  id: string
+  text: string
+  type: 'scale' | 'nps' | 'yesno' | 'select' | 'text'
+  options?: string[]
+  fallbackText?: string
+}
+
+type ViewMode = 'list' | 'detail' | 'create' | 'edit'
+
+// ── Data ──────────────────────────────────────────────────────────────────────
+
+const SEED_DESIGNS: SurveyDesign[] = [
+  {
+    id: 'csat-quick',
+    name: 'Post Interaction CSAT Survey',
+    description: 'Captures customer satisfaction immediately after each interaction to track quality and identify coaching opportunities.',
+    channel: 'Digital',
+    surveyType: 'CSAT (1–5 star)',
+    displayStyle: 'Quick Reply',
+    listPickerLabel: '',
+    aiQuestions: true,
+    maxQuestions: 2,
+    freeText: 'Conditional',
+    welcomeMode: 'with-optout',
+    welcomeMessage: "We'd love to hear about your experience today. We have just a few quick questions, just two minutes of your time.",
+    buttonToStart: 'Get started',
+    buttonToOptOut: 'Not today',
+    defaultScaleQuestion: 'On a scale of 1 to 5, how would you rate your experience today?',
+    defaultCommentQuestion: 'What could we have done better?',
+    expiryMinutes: 2880,
+    realtimeAlerts: true,
+    usedBy: 3,
+    updated: '',
+    owner: 'Maria Cohen',
+    isDefault: true,
+    questionModeDigital: 'ai',
+    questionModeIVR: 'ai',
+    standardQuestionsDigital: [],
+    standardQuestionsIVR: [],
+  },
+]
+
+const DEFAULT_DESIGN: SurveyDesign = {
+  id: '',
+  name: 'Post Interaction CSAT',
+  description: 'Captures customer satisfaction immediately after each interaction to track quality and identify coaching opportunities.',
+  channel: 'Digital',
+  surveyType: 'CSAT (1–5 Star)',
+  displayStyle: 'Quick Reply',
+  listPickerLabel: 'Rate your experience',
+  welcomeMode: 'with-optout',
+  welcomeMessage: "We'd love to hear about your experience today. We have just a few quick questions, just two minutes of your time.",
+  buttonToStart: 'Get started',
+  buttonToOptOut: 'Not today',
+  aiQuestions: true,
+  sendGenericQuestion: true,
+  questionModeDigital: 'ai',
+  questionModeIVR: 'ai',
+  standardQuestionsDigital: [],
+  standardQuestionsIVR: [],
+  defaultScaleQuestion: 'On a scale of 1 to 5, how would you rate your experience today?',
+  defaultCommentQuestion: 'What could we have done better?',
+  maxQuestions: 2,
+  freeText: 'Conditional',
+  expiryMinutes: 2880,
+  realtimeAlerts: true,
+  updated: '',
+  owner: '',
+}
+
+const QUESTION_BANK: QuestionDef[] = [
+  { id: 'q1',  text: 'How do you rate your overall chat experience with us today?',                                                          type: 'scale' },
+  { id: 'q2',  text: 'How satisfied were you with the level of effort required to resolve your question or issue?',                         type: 'scale' },
+  { id: 'q3',  text: 'Did we fully resolve the reason(s) you got in touch with us?',                                                        type: 'yesno' },
+  { id: 'q4',  text: 'What do you think about the speed of the responses you received?',                                                    type: 'text' },
+  { id: 'q5',  text: 'How many times before have you contacted NICE CXone about this query?',                                               type: 'select', options: ['None', '1', '2', '3', '>3'], fallbackText: 'How many times before have you contacted NICE CXone about this query? Please reply by typing 1 for none, 2 for once, 3 for twice, 4 for thrice or 5 for more than thrice.' },
+  { id: 'q6',  text: 'Did you get in touch with us in any other way before using live chat?',                                               type: 'yesno' },
+  { id: 'q7',  text: 'How else did you contact NICE CXone with your query?',                                                                type: 'select', options: ['Live Chat', 'Telephone', 'Whats App', 'Social Media', 'More than one of these'], fallbackText: 'How else did you contact NICE CXone with your query? Please reply by typing 1 for Live Chat, 2 for Telephone, 3 for Whats App, 4 for Social Media or 5 for More than one of these.' },
+  { id: 'q8',  text: "What are the key pieces of feedback you'd like us to take away about your chat experience with NICE CXone?",          type: 'text' },
+  { id: 'q9',  text: 'Provide any specific suggestions you have for improving the chat experience. Enter your comments below.',             type: 'text' },
+  { id: 'q10', text: "Thinking about NICE CXone's services, how likely are you to recommend us to a friend or family member?",              type: 'nps' },
+  { id: 'q11', text: "Thinking about NICE CXone's services, how likely are you to recommend us to a colleague or a friend?",               type: 'nps' },
+  { id: 'q12', text: 'Please describe the factors that contributed to your stated likelihood to recommend NICE CXone?',                    type: 'text' },
+]
+
+const Q_TYPE_META: Record<string, { label: string; color: string; bg: string }> = {
+  scale:  { label: '1–5 Scale',     color: '#126bce', bg: '#eff6ff' },
+  nps:    { label: '0–10 Scale',    color: '#6d28d9', bg: '#ede9fe' },
+  yesno:  { label: 'Yes / No',      color: '#166534', bg: '#dcfce7' },
+  select: { label: 'Single Select', color: '#92400e', bg: '#fef3c7' },
+  text:   { label: 'Free Text',     color: '#64748B', bg: 'rgba(0,0,0,0.05)' },
+}
+
+// ── DesignRowActions ──────────────────────────────────────────────────────────
+
+function DesignRowActions({
+  design,
+  onEdit,
+  onDelete,
+  deleteDisabled,
+}: {
+  design: SurveyDesign
+  onEdit: (d: SurveyDesign) => void
+  onDelete: (id: string) => void
+  deleteDisabled: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onDocClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDocClick)
+    return () => document.removeEventListener('mousedown', onDocClick)
+  }, [open])
+
+  return (
+    <div ref={ref} className="relative inline-flex" onClick={e => e.stopPropagation()}>
+      <button
+        className="flex items-center justify-center w-7 h-7 rounded text-[#64748B] hover:bg-[#F1F5F9] transition-colors"
+        onClick={() => setOpen(o => !o)}
+        title="Actions"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="none">
+          <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
+        </svg>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-8 z-50 min-w-[140px] bg-white rounded-lg shadow-lg border border-[#E2E8F0] py-1 overflow-hidden">
+          <button
+            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+            onClick={() => { onEdit(design); setOpen(false) }}
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+            </svg>
+            Edit
+          </button>
+          <div className="h-px bg-[#E2E8F0] my-1"/>
+          <button
+            className={cn(
+              'w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors',
+              deleteDisabled
+                ? 'opacity-40 cursor-not-allowed text-[#64748B]'
+                : 'text-[#dc2626] hover:bg-[#FEF2F2]'
+            )}
+            disabled={deleteDisabled}
+            onClick={() => { if (!deleteDisabled) { onDelete(design.id); setOpen(false) } }}
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+            </svg>
+            Delete
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── SurveyDesignsGrid ─────────────────────────────────────────────────────────
+
+function SurveyDesignsGrid({
+  onCreate,
+  onOpen,
+  onEdit,
+  newDesigns = [],
+}: {
+  onCreate: (channel: string) => void
+  onOpen: (d: SurveyDesign) => void
+  onEdit: (d: SurveyDesign) => void
+  newDesigns?: SurveyDesign[]
+}) {
+  const [search, setSearch] = useState('')
+  const [deletedIds, setDeletedIds] = useState<string[]>([])
+  const [sortKey, setSortKey] = useState('updated')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
+  const [channelTab, setChannelTab] = useState<'Digital' | 'IVR'>('Digital')
+
+  function toggleSort(key: string) {
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
+    else { setSortKey(key); setSortDir('desc') }
+  }
+
+  const SortIcon = ({ k }: { k: string }) => {
+    const active = sortKey === k
+    return (
+      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+        style={{ marginLeft: 4, verticalAlign: '-1px', opacity: active ? 1 : 0.3, color: active ? '#126bce' : 'currentColor', flexShrink: 0 }}>
+        {(!active || sortDir === 'asc')  && <polyline points="4 10 8 6 12 10" style={{ opacity: active && sortDir === 'asc'  ? 1 : 0.4 }}/>}
+        {(!active || sortDir === 'desc') && <polyline points="4 6 8 10 12 6"  style={{ opacity: active && sortDir === 'desc' ? 1 : 0.4 }}/>}
+      </svg>
+    )
+  }
+
+  const allDesigns = [...newDesigns, ...SEED_DESIGNS]
+  const rows = allDesigns
+    .filter(d => {
+      if (deletedIds.includes(d.id)) return false
+      if (d.channel !== channelTab) return false
+      if (search && !d.name.toLowerCase().includes(search.toLowerCase())) return false
+      return true
+    })
+    .sort((a, b) => {
+      const av = a.updated ?? ''; const bv = b.updated ?? ''
+      if (av < bv) return sortDir === 'asc' ? -1 : 1
+      if (av > bv) return sortDir === 'asc' ? 1  : -1
+      return 0
+    })
+
+  const TABS: Array<'Digital' | 'IVR'> = ['Digital', 'IVR']
+
+  return (
+    <div className="flex flex-col h-full bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
+      {/* Page header */}
+      <div className="flex items-center justify-between px-8 pt-6 pb-4 flex-shrink-0">
+        <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">Survey Templates</h1>
+        <button
+          className="inline-flex items-center gap-2 rounded-lg bg-[#126bce] text-white text-sm font-medium px-4 py-2 hover:bg-[#0f5ab8] transition-colors"
+          onClick={() => onCreate(channelTab)}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New {channelTab} Template
+        </button>
+      </div>
+
+      {/* Channel tabs */}
+      <div className="flex border-b border-[#E2E8F0] px-6 flex-shrink-0">
+        {TABS.map(tab => {
+          const count = allDesigns.filter(d => !deletedIds.includes(d.id) && d.channel === tab).length
+          const active = channelTab === tab
+          return (
+            <button
+              key={tab}
+              onClick={() => { setChannelTab(tab); setSearch('') }}
+              className={cn(
+                'flex items-center gap-1.5 px-5 py-3 text-sm font-medium border-b-2 -mb-px transition-colors',
+                active
+                  ? 'text-[#126bce] border-[#126bce]'
+                  : 'text-[#64748B] border-transparent hover:text-[#0F172A]'
+              )}
+            >
+              {tab === 'Digital' ? (
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <rect x="1" y="3" width="14" height="9" rx="1.5"/><path d="M5 14h6M8 12v2"/>
+                </svg>
+              ) : (
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <path d="M5.2 2.6A6 6 0 0 1 14 8a6 6 0 0 1-2.1 4.6M3 5a5 5 0 0 0 0 6M6.5 6.2a2.5 2.5 0 0 1 0 3.6M9.5 4a6 6 0 0 1 0 8"/>
+                </svg>
+              )}
+              {tab}
+              <span className={cn(
+                'text-[11px] font-medium px-1.5 py-px rounded-full',
+                active ? 'bg-[#eff6ff] text-[#126bce]' : 'bg-[#F1F5F9] text-[#64748B]'
+              )}>{count}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Search toolbar */}
+      <div className="flex items-center gap-3 px-6 pt-4 pb-3 flex-shrink-0">
+        <div className="relative flex-1 max-w-sm">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input
+            className="w-full pl-9 pr-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce]"
+            placeholder={`Search ${channelTab} templates`}
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </div>
+        {search && (
+          <button className="text-sm text-[#126bce] hover:underline" onClick={() => setSearch('')}>Clear</button>
+        )}
+      </div>
+
+      {/* Info banner */}
+      <div className="mx-6 mb-3 flex items-start gap-2.5 rounded-lg bg-[#F0F7FF] border border-[#BFDBFE] px-4 py-3 flex-shrink-0">
+        <svg className="text-[#126bce] flex-shrink-0 mt-0.5" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>
+        </svg>
+        <span className="text-xs text-[#1e40af]">
+          Reusable templates that define a survey's questions, display style, and delivery rules. Map one template to many campaigns — change the template once and every linked campaign picks it up.
+        </span>
+      </div>
+
+      {/* Table */}
+      <div className="flex-1 overflow-auto px-6 pb-6">
+        <table className="w-full text-sm border border-[#E2E8F0] rounded-lg overflow-hidden">
+          <thead>
+            <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
+              <th className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide">Survey template</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide">Channels</th>
+              <th
+                className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide cursor-pointer select-none"
+                onClick={() => toggleSort('updated')}
+              >
+                <span className="inline-flex items-center">Last updated<SortIcon k="updated"/></span>
+              </th>
+              <th className="px-4 py-3 w-14">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((d, i) => (
+              <tr
+                key={d.id}
+                className={cn('border-b border-[#F0F4F8] last:border-b-0 hover:bg-[#F8FAFC] transition-colors', d.isNew && 'bg-[#F0FDF4]')}
+              >
+                <td className="px-4 py-4 max-w-sm">
+                  <button
+                    className="text-sm font-medium text-[#126bce] hover:underline text-left"
+                    onClick={() => onOpen(d)}
+                  >
+                    {d.name}
+                  </button>
+                  <div className="mt-1 text-xs text-[#64748B] leading-relaxed max-w-xs">
+                    {d.description}
+                  </div>
+                </td>
+                <td className="px-4 py-4 text-sm text-[#0F172A]">{d.channel || 'Digital'}</td>
+                <td className="px-4 py-4">
+                  <div className="text-sm text-[#0F172A]">{d.updated || <span className="text-[#94A3B8]">—</span>}</div>
+                  {d.updated && <div className="text-xs text-[#64748B] mt-0.5">by {d.owner}</div>}
+                </td>
+                <td className="px-4 py-4 text-center">
+                  <DesignRowActions
+                    design={d}
+                    onEdit={onEdit}
+                    onDelete={(id) => setDeletedIds(prev => [...prev, id])}
+                    deleteDisabled={!!d.isDefault}
+                  />
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={4} className="px-4 py-8 text-center text-sm text-[#94A3B8]">
+                  No templates match the current filter.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+// ── TemplateConfigGroup ────────────────────────────────────────────────────────
+
+function TemplateConfigGroup({
+  title,
+  num,
+  children,
+  defaultOpen = true,
+}: {
+  title: string
+  num: number
+  children: React.ReactNode
+  defaultOpen?: boolean
+}) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <section className={cn('border border-[#E2E8F0] rounded-xl overflow-hidden mb-4', !open && 'mb-3')}>
+      <header
+        className="flex items-center gap-3 px-6 py-4 bg-[#F8FAFC] cursor-pointer select-none hover:bg-[#F1F5F9] transition-colors"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#126bce] text-white text-xs font-semibold flex-shrink-0">
+          {num}
+        </span>
+        <span className="text-sm font-semibold text-[#0F172A] flex-1">{title}</span>
+        <svg
+          viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+          style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', color: '#64748B' }}
+        >
+          <path d="M3.5 6 8 10.5 12.5 6"/>
+        </svg>
+      </header>
+      {open && <div className="px-6 py-5 bg-white">{children}</div>}
+    </section>
+  )
+}
+
+// ── DefRow ─────────────────────────────────────────────────────────────────────
+
+function DefRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-4 py-2 border-b border-[#F0F4F8] last:border-b-0 text-sm">
+      <div className="w-44 flex-shrink-0 text-[#64748B] font-medium">{label}</div>
+      <div className="flex-1 text-[#0F172A]">{children}</div>
+    </div>
+  )
+}
+
+// ── SurveyTemplateDetail ──────────────────────────────────────────────────────
+
+function SurveyTemplateDetail({
+  design,
+  onBack,
+  onEdit,
+}: {
+  design: SurveyDesign
+  onBack: () => void
+  onEdit: (d: SurveyDesign) => void
+}) {
+  const d = design
+
+  const welcomeLabel: Record<string, string> = {
+    'with-optout':    'Invitation with Opt Out',
+    'without-optout': 'Invitation without Opt Out',
+    'none':           'None',
+  }
+
+  return (
+    <div className="flex flex-col h-full bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-1.5 px-8 pt-4 text-xs text-[#64748B] flex-shrink-0">
+        <button className="hover:text-[#0F172A] transition-colors" onClick={onBack}>Survey Templates</button>
+        <span className="text-[#CBD5E1]">/</span>
+        <span className="text-[#0F172A] font-medium">{d.name}</span>
+      </div>
+
+      {/* Page header */}
+      <div className="flex items-center justify-between px-8 pt-3 pb-4 flex-shrink-0">
+        <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">{d.name}</h1>
+        <button
+          className="inline-flex items-center gap-2 rounded-lg bg-[#126bce] text-white text-sm font-medium px-4 py-2 hover:bg-[#0f5ab8] transition-colors"
+          onClick={() => onEdit(d)}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+          </svg>
+          Edit Template
+        </button>
+      </div>
+
+      {/* Scrollable body */}
+      <div className="flex-1 overflow-y-auto px-8 pb-8">
+        {/* Meta row */}
+        <div className="flex items-center gap-2 mb-6 text-sm text-[#64748B]">
+          <span><strong className="text-[#0F172A] font-medium">Owner:</strong> {d.owner}</span>
+          <span className="mx-1">•</span>
+          <span><strong className="text-[#0F172A] font-medium">Last Updated:</strong> {d.updated || '—'}</span>
+        </div>
+
+        {/* 1 — Identity */}
+        <TemplateConfigGroup title="Identity" num={1}>
+          <DefRow label="Template Name">{d.name}</DefRow>
+          <DefRow label="Description">
+            {d.description || <span className="text-[#94A3B8] italic">Not set</span>}
+          </DefRow>
+        </TemplateConfigGroup>
+
+        {/* 2 — Survey Content */}
+        <TemplateConfigGroup title="Survey Content" num={2}>
+          <div className="mb-5">
+            <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] mb-2">Channel</div>
+            <DefRow label="Survey Channel">{d.channel || 'Digital'}</DefRow>
+          </div>
+
+          <div className="border-t border-[#F0F4F8] pt-5 mb-5">
+            <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] mb-2">Welcome Message</div>
+            <DefRow label="Message Mode">{welcomeLabel[d.welcomeMode] || d.welcomeMode}</DefRow>
+            {d.welcomeMode !== 'none' && d.welcomeMessage && (
+              <DefRow label="Invitation Text">{d.welcomeMessage}</DefRow>
+            )}
+            {d.welcomeMode !== 'none' && (
+              <>
+                <DefRow label="Start Button Label">{d.buttonToStart}</DefRow>
+                {d.welcomeMode === 'with-optout' && (
+                  <DefRow label="Opt-out Button Label">{d.buttonToOptOut}</DefRow>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="border-t border-[#F0F4F8] pt-5">
+            <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] mb-2">Rating Format</div>
+            <DefRow label="Display Style">{d.displayStyle}</DefRow>
+            {d.listPickerLabel && <DefRow label="List Picker Label">{d.listPickerLabel}</DefRow>}
+          </div>
+        </TemplateConfigGroup>
+
+        {/* 3 — Linked Campaigns */}
+        <TemplateConfigGroup title="Linked Campaigns" num={3}>
+          {d.isDefault ? (
+            <div className="flex flex-col items-center justify-center py-10 text-center bg-[#F8FAFC] rounded-lg border border-dashed border-[#CBD5E1]">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <p className="text-sm font-medium text-[#0F172A] mb-1">No campaigns linked yet</p>
+              <p className="text-xs text-[#64748B] max-w-sm">
+                Save this template first, then go to a Campaign and select this template to link it. Linked campaigns will appear here automatically.
+              </p>
+            </div>
+          ) : (
+            <div className="text-sm text-[#64748B] italic py-2">
+              No campaigns are linked to this template.
+            </div>
+          )}
+        </TemplateConfigGroup>
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center px-8 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex-shrink-0">
+        <button
+          className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0F172A] px-4 py-2 hover:bg-[#F8FAFC] transition-colors"
+          onClick={onBack}
+        >
+          ← Back
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ── QuestionWizard ─────────────────────────────────────────────────────────────
+
+function QuestionWizard({
+  channelLabel,
+  initialSelected,
+  onSave,
+  onCancel,
+}: {
+  channelLabel: string
+  initialSelected: QuestionItem[]
+  onSave: (items: QuestionItem[]) => void
+  onCancel: () => void
+}) {
+  const MAX = 5
+  const dragRef = useRef<{ type: 'bank'; id: string } | { type: 'selected'; id: string; index: number } | null>(null)
+
+  const [selected, setSelected] = useState<QuestionItem[]>(() =>
+    (initialSelected || []).map(q =>
+      typeof q === 'string'
+        ? { id: q, scaleLabels: ['', '', '', '', ''], fallbackText: '' }
+        : q
+    )
+  )
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
+  const [dragOverBank, setDragOverBank] = useState(false)
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
+
+  const selectedIds = selected.map(q => q.id)
+  const available = QUESTION_BANK.filter(q => !selectedIds.includes(q.id))
+  const atMax = selected.length >= MAX
+
+  const addQuestion = (id: string) => {
+    if (atMax) return
+    const qDef = QUESTION_BANK.find(x => x.id === id)
+    const emptyLabels = qDef?.type === 'nps' ? Array(11).fill('') : ['', '', '', '', '']
+    const yesnoLabels = qDef?.type === 'yesno' ? ['Yes', 'No'] : undefined
+    setSelected(prev => [...prev, {
+      id,
+      editedText: qDef?.text ?? '',
+      scaleLabels: emptyLabels,
+      yesnoLabels,
+      displayStyle: 'Quick Reply',
+      menuLabel: '',
+      fallbackText: qDef?.fallbackText ?? '',
+    }])
+    setExpandedIds(prev => ({ ...prev, [id]: true }))
+  }
+
+  const removeQuestion = (id: string) => {
+    setSelected(prev => prev.filter(q => q.id !== id))
+    setExpandedIds(prev => { const n = { ...prev }; delete n[id]; return n })
+  }
+
+  const updateField = (id: string, field: keyof QuestionItem, value: unknown) => {
+    setSelected(prev => prev.map(q => q.id === id ? { ...q, [field]: value } : q))
+  }
+
+  const updateScaleLabel = (id: string, idx: number, value: string) => {
+    if (value.length > 20) return
+    setSelected(prev => prev.map(q => {
+      if (q.id !== id) return q
+      const labels = [...(q.scaleLabels || ['', '', '', '', ''])]
+      labels[idx] = value
+      return { ...q, scaleLabels: labels }
+    }))
+  }
+
+  const updateYesnoLabel = (id: string, idx: number, value: string) => {
+    setSelected(prev => prev.map(q => {
+      if (q.id !== id) return q
+      const labels = [...(q.yesnoLabels || ['Yes', 'No'])]
+      labels[idx] = value
+      return { ...q, yesnoLabels: labels }
+    }))
+  }
+
+  const toggleExpanded = (id: string) =>
+    setExpandedIds(prev => ({ ...prev, [id]: !prev[id] }))
+
+  const handleDropOnSelected = (e: React.DragEvent, targetIdx: number) => {
+    e.preventDefault(); e.stopPropagation()
+    const src = dragRef.current
+    if (!src) return
+    if (src.type === 'bank') {
+      if (atMax) return
+      const newItem: QuestionItem = { id: src.id, scaleLabels: ['', '', '', '', ''], fallbackText: '' }
+      const next = [...selected]; next.splice(targetIdx, 0, newItem); setSelected(next)
+      setExpandedIds(prev => ({ ...prev, [src.id]: true }))
+    } else if (src.type === 'selected') {
+      const next = [...selected]
+      const [moved] = next.splice(src.index, 1)
+      const at = src.index < targetIdx ? targetIdx - 1 : targetIdx
+      next.splice(at, 0, moved); setSelected(next)
+    }
+    setDragOverIdx(null); dragRef.current = null
+  }
+
+  const handleDropOnBank = (e: React.DragEvent) => {
+    e.preventDefault()
+    const src = dragRef.current
+    if (src && src.type === 'selected') removeQuestion(src.id)
+    dragRef.current = null; setDragOverBank(false)
+  }
+
+  return createPortal(
+    <div
+      style={{ position: 'fixed', inset: 0, zIndex: 800, display: 'flex', alignItems: 'stretch', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
+      onClick={e => { if (e.target === e.currentTarget) onCancel() }}
+    >
+      <div
+        style={{ position: 'relative', background: '#fff', width: '100%', maxWidth: 960, margin: '32px auto', borderRadius: 16, display: 'flex', flexDirection: 'column', boxShadow: '0 20px 48px rgba(0,0,0,0.18)', overflow: 'hidden' }}
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div style={{ padding: '20px 28px 16px', borderBottom: '1px solid rgba(0,0,0,0.08)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexShrink: 0 }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#126bce" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <h2 style={{ font: '600 16px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>Configure Questions — {channelLabel}</h2>
+            </div>
+            <p style={{ font: '400 13px/18px Inter, sans-serif', color: '#64748B', margin: 0 }}>
+              Select up to {MAX} questions. For each, define the scale anchors (1 = lowest, 5 = highest) and a fallback text for voice/IVR delivery.
+            </p>
+          </div>
+          <button onClick={onCancel} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4, flexShrink: 0, borderRadius: 6 }}>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* Body */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '20px 28px', display: 'grid', gridTemplateColumns: '2fr 3fr', gap: 24 }}>
+
+          {/* Left: Question Bank */}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <span style={{ font: '500 12px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Question Bank</span>
+              <span style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B' }}>{available.length} available</span>
+            </div>
+            <div
+              onDragOver={e => { e.preventDefault(); setDragOverBank(true) }}
+              onDragLeave={() => setDragOverBank(false)}
+              onDrop={handleDropOnBank}
+              style={{ flex: 1, border: '1px solid rgba(0,0,0,0.10)', borderRadius: 10, padding: 10, background: dragOverBank ? 'rgba(0,0,0,0.03)' : '#fafafa', overflowY: 'auto', minHeight: 400, transition: 'background 0.12s' }}
+            >
+              {available.length === 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 200, gap: 8, color: '#64748B', font: '400 13px/18px Inter, sans-serif', textAlign: 'center' }}>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  All questions added
+                </div>
+              )}
+              {available.map((q, i) => {
+                const tm = Q_TYPE_META[q.type] || Q_TYPE_META.text
+                return (
+                  <div key={q.id}
+                    draggable
+                    onDragStart={() => { dragRef.current = { type: 'bank', id: q.id } }}
+                    onClick={() => addQuestion(q.id)}
+                    title={atMax ? 'Maximum 5 questions reached' : 'Click or drag to add'}
+                    style={{ padding: '10px 12px', marginBottom: 8, borderRadius: 8, background: '#fff', border: '1px solid rgba(0,0,0,0.08)', display: 'flex', alignItems: 'flex-start', gap: 10, cursor: atMax ? 'not-allowed' : 'grab', opacity: atMax ? 0.5 : 1, userSelect: 'none' }}
+                  >
+                    <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', marginTop: 2, flexShrink: 0 }}>Q{i + 1}</span>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A' }}>{q.text}</span>
+                      <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999, alignSelf: 'flex-start' }}>{tm.label}</span>
+                    </div>
+                    {!atMax && (
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#126bce" strokeWidth="1.8" strokeLinecap="round" style={{ flexShrink: 0, marginTop: 3 }}>
+                        <line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/>
+                      </svg>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Right: Selected Questions */}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <span style={{ font: '500 12px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Survey Questions</span>
+              <span style={{ font: '500 12px/16px Inter, sans-serif', color: atMax ? '#dc2626' : '#64748B', background: atMax ? '#fee2e2' : 'rgba(0,0,0,0.05)', padding: '3px 10px', borderRadius: 999 }}>{selected.length} / {MAX}</span>
+            </div>
+            <div
+              onDragOver={e => { e.preventDefault(); setDragOverIdx(selected.length) }}
+              onDragLeave={() => setDragOverIdx(null)}
+              onDrop={e => handleDropOnSelected(e, selected.length)}
+              style={{ flex: 1, border: `2px dashed ${dragOverIdx !== null ? '#126bce' : 'rgba(0,0,0,0.12)'}`, borderRadius: 10, padding: 10, background: selected.length === 0 ? '#fafafa' : '#fff', minHeight: 400, overflowY: 'auto', transition: 'border-color 0.15s' }}
+            >
+              {selected.length === 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 240, gap: 10, color: '#64748B', font: '400 13px/18px Inter, sans-serif', textAlign: 'center', padding: '0 24px' }}>
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                  <div>Click a question in the bank to add it,<br/>or drag it across.</div>
+                  <div style={{ font: '400 12px/16px Inter, sans-serif' }}>Up to {MAX} questions allowed.</div>
+                </div>
+              )}
+              {selected.map((item, idx) => {
+                const q = QUESTION_BANK.find(x => x.id === item.id)
+                if (!q) return null
+                const isOver = dragOverIdx === idx
+                const isExpanded = !!expandedIds[item.id]
+                return (
+                  <div key={item.id}>
+                    {isOver && <div style={{ height: 3, borderRadius: 2, background: '#126bce', margin: '0 0 6px' }}/>}
+                    <div style={{ marginBottom: 8, borderRadius: 8, border: '1px solid rgba(0,0,0,0.10)', background: isExpanded ? '#fff' : '#f8fafc', overflow: 'hidden' }}>
+                      {/* Question row — draggable */}
+                      <div
+                        draggable
+                        onDragStart={() => { dragRef.current = { type: 'selected', id: item.id, index: idx } }}
+                        onDragOver={e => { e.preventDefault(); e.stopPropagation(); setDragOverIdx(idx) }}
+                        onDrop={e => handleDropOnSelected(e, idx)}
+                        style={{ padding: '10px 12px', display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'grab', userSelect: 'none', background: isExpanded ? 'rgba(0,0,0,0.02)' : 'transparent' }}
+                      >
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" style={{ flexShrink: 0, marginTop: 3, color: 'rgba(0,0,0,0.25)' }}>
+                          <circle cx="5" cy="3.5" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="5" cy="12.5" r="1.2"/>
+                          <circle cx="11" cy="3.5" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="11" cy="12.5" r="1.2"/>
+                        </svg>
+                        <span style={{ font: '600 12px/16px Inter, sans-serif', color: '#126bce', marginTop: 2, flexShrink: 0, minWidth: 16 }}>{idx + 1}</span>
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }} onClick={e => e.stopPropagation()}>
+                          <textarea
+                            rows={2}
+                            style={{ font: '400 13px/20px Inter, sans-serif', padding: '5px 8px', resize: 'vertical', cursor: 'text', minHeight: 44, width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
+                            value={item.editedText !== undefined ? item.editedText : q.text}
+                            onChange={e => updateField(item.id, 'editedText', e.target.value)}
+                            onMouseDown={e => e.stopPropagation()}
+                          />
+                          {(() => {
+                            const tm = Q_TYPE_META[q.type] || Q_TYPE_META.text
+                            return <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999, alignSelf: 'flex-start' }}>{tm.label}</span>
+                          })()}
+                        </div>
+                        <button onClick={() => toggleExpanded(item.id)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: isExpanded ? '#126bce' : '#64748B', padding: '2px 4px', flexShrink: 0, borderRadius: 4, lineHeight: 1, display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                            <circle cx="8" cy="8" r="6"/><line x1="8" y1="5" x2="8" y2="8.5"/><circle cx="8" cy="11" r=".6" fill="currentColor"/>
+                          </svg>
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+                            style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>
+                            <polyline points="4 6 8 10 12 6"/>
+                          </svg>
+                        </button>
+                        <button onClick={() => removeQuestion(item.id)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 2, flexShrink: 0, borderRadius: 4, lineHeight: 1 }}>
+                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                            <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+                          </svg>
+                        </button>
+                      </div>
+
+                      {/* Expandable config */}
+                      {isExpanded && (
+                        <div style={{ padding: '12px 14px 14px', borderTop: '1px solid rgba(0,0,0,0.07)', background: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                          {/* Display Style — scale or select */}
+                          {(q.type === 'scale' || q.type === 'select') && (
+                            <div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                                <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Display Style</span>
+                              </div>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                {['Quick Reply', 'List Picker'].map(style => {
+                                  const active = (item.displayStyle || 'Quick Reply') === style
+                                  return (
+                                    <label key={style} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                                      <div
+                                        style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${active ? '#126bce' : '#CBD5E1'}`, background: active ? '#126bce' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}
+                                        onClick={() => updateField(item.id, 'displayStyle', style)}
+                                      >
+                                        {active && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }}/>}
+                                      </div>
+                                      <span style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A' }} onClick={() => updateField(item.id, 'displayStyle', style)}>{style}</span>
+                                    </label>
+                                  )
+                                })}
+                              </div>
+                              {(item.displayStyle || 'Quick Reply') === 'List Picker' && (
+                                <div style={{ marginTop: 10 }}>
+                                  <div style={{ font: '500 13px/20px Inter, sans-serif', color: '#0F172A', marginBottom: 6 }}>Menu Label</div>
+                                  <input
+                                    style={{ font: '400 13px/20px Inter, sans-serif', padding: '6px 10px', width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
+                                    placeholder="Select"
+                                    value={item.menuLabel || ''}
+                                    onChange={e => updateField(item.id, 'menuLabel', e.target.value)}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Scale labels */}
+                          {(q.type === 'scale' || q.type === 'nps') && (() => {
+                            const points = q.type === 'nps' ? [0,1,2,3,4,5,6,7,8,9,10] : [1,2,3,4,5]
+                            const lastIdx = points.length - 1
+                            const cols = q.type === 'nps' ? 'repeat(11, 1fr)' : 'repeat(5, 1fr)'
+                            return (
+                              <div>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                                  <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scale Labels</span>
+                                  <span style={{ font: '400 11px/16px Inter, sans-serif', color: '#64748B' }}>Max 20 characters each</span>
+                                </div>
+                                <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 8 }}>
+                                  {points.map((point, idx) => {
+                                    const val = (item.scaleLabels || [])[idx] || ''
+                                    const isLow = idx === 0, isHigh = idx === lastIdx
+                                    return (
+                                      <div key={point}>
+                                        <div style={{ font: '500 11px/16px Inter, sans-serif', color: isLow ? '#ef4444' : isHigh ? '#22c55e' : '#64748B', marginBottom: 4, textAlign: 'center' }}>{point}</div>
+                                        <input
+                                          maxLength={20}
+                                          style={{ font: '400 12px/18px Inter, sans-serif', padding: '6px 8px', textAlign: 'center', width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
+                                          placeholder={isLow ? 'e.g. Very Bad' : isHigh ? 'e.g. Excellent' : ''}
+                                          value={val}
+                                          onChange={e => updateScaleLabel(item.id, idx, e.target.value)}
+                                        />
+                                        <div style={{ font: '400 10px/14px Inter, sans-serif', color: val.length >= 18 ? '#f97316' : '#94A3B8', textAlign: 'right', marginTop: 2 }}>{val.length}/20</div>
+                                      </div>
+                                    )
+                                  })}
+                                </div>
+                              </div>
+                            )
+                          })()}
+
+                          {/* Options — select type */}
+                          {q.type === 'select' && q.options && (
+                            <div>
+                              <div style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Answer Options</div>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                {q.options.map((opt, i) => (
+                                  <span key={i} style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A', background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 6, padding: '4px 12px' }}>{opt}</span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Yes/No editable labels */}
+                          {q.type === 'yesno' && (
+                            <div>
+                              <div style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Answer Options</div>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                                {['Yes', 'No'].map((defaultLabel, idx) => {
+                                  const val = (item.yesnoLabels || ['Yes', 'No'])[idx]
+                                  return (
+                                    <div key={idx}>
+                                      <div style={{ font: '500 11px/14px Inter, sans-serif', color: '#64748B', marginBottom: 4 }}>Option {idx + 1}</div>
+                                      <input
+                                        style={{ font: '400 13px/20px Inter, sans-serif', padding: '6px 10px', width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
+                                        value={val}
+                                        placeholder={defaultLabel}
+                                        onChange={e => updateYesnoLabel(item.id, idx, e.target.value)}
+                                      />
+                                    </div>
+                                  )
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Fallback text */}
+                          {q.type !== 'text' && (
+                            <div>
+                              <div style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>Fallback Text</div>
+                              <div style={{ font: '400 11px/16px Inter, sans-serif', color: '#64748B', marginBottom: 6 }}>Plain-text alternative when the rich or interactive message cannot be rendered.</div>
+                              <textarea
+                                rows={2}
+                                style={{ font: '400 13px/20px Inter, sans-serif', padding: '8px 10px', resize: 'vertical', width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
+                                placeholder={
+                                  q.type === 'yesno'
+                                    ? `e.g. "${q.text} Please reply by typing 1 for ${(item.yesnoLabels || ['Yes', 'No'])[0]} or 2 for ${(item.yesnoLabels || ['Yes', 'No'])[1]}"`
+                                    : q.type === 'nps'
+                                    ? `e.g. "${q.text} Please answer on a 0-10 scale where 10 is Extremely Likely."`
+                                    : `e.g. "${q.text} Please answer on a 1–5 scale where 5 is the best."`
+                                }
+                                value={item.fallbackText}
+                                onChange={e => updateField(item.id, 'fallbackText', e.target.value)}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            {atMax && <div style={{ marginTop: 8, font: '400 12px/16px Inter, sans-serif', color: '#dc2626' }}>Maximum of {MAX} questions reached.</div>}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(0,0,0,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, background: '#fff' }}>
+          <span style={{ font: '400 13px/18px Inter, sans-serif', color: '#64748B' }}>
+            {selected.length === 0
+              ? 'No questions selected yet.'
+              : `${selected.length} question${selected.length !== 1 ? 's' : ''} selected — expand each to configure scale labels and fallback text.`}
+          </span>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button
+              style={{ padding: '7px 16px', border: '1px solid #E2E8F0', background: '#fff', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}
+              onClick={onCancel}
+            >Cancel</button>
+            <button
+              style={{ padding: '7px 16px', background: '#126bce', border: 'none', borderRadius: 8, cursor: selected.length === 0 ? 'not-allowed' : 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#fff', opacity: selected.length === 0 ? 0.45 : 1 }}
+              onClick={() => onSave(selected)}
+              disabled={selected.length === 0}
+            >Save Questions</button>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+// ── ChannelQuestionMode ────────────────────────────────────────────────────────
+
+function ChannelQuestionMode({
+  label,
+  mode,
+  onModeChange,
+  selected,
+  onSelectedChange,
+}: {
+  label: string
+  mode: 'ai' | 'standard'
+  onModeChange: (m: 'ai' | 'standard') => void
+  selected: QuestionItem[]
+  onSelectedChange: (items: QuestionItem[]) => void
+}) {
+  const [wizardOpen, setWizardOpen] = useState(false)
+
+  const handleModeClick = (opt: 'ai' | 'standard') => {
+    if (opt === 'standard') setWizardOpen(true)
+    else onModeChange('ai')
+  }
+
+  const handleWizardSave = (questions: QuestionItem[]) => {
+    onSelectedChange(questions)
+    onModeChange('standard')
+    setWizardOpen(false)
+  }
+
+  const handleWizardCancel = () => {
+    setWizardOpen(false)
+    if (mode !== 'standard') onModeChange('ai')
+  }
+
+  return (
+    <>
+      {wizardOpen && (
+        <QuestionWizard
+          channelLabel={label}
+          initialSelected={selected}
+          onSave={handleWizardSave}
+          onCancel={handleWizardCancel}
+        />
+      )}
+      <div style={{ border: '1px solid rgba(0,0,0,0.10)', borderRadius: 10, padding: '14px 16px', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <div>
+          <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A', marginBottom: 2 }}>{label}</div>
+          {mode === 'standard' && selected.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
+              <span style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B' }}>
+                {selected.length} question{selected.length !== 1 ? 's' : ''} configured
+              </span>
+              <button onClick={() => setWizardOpen(true)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', font: '500 12px/16px Inter, sans-serif', color: '#126bce', padding: 0 }}>
+                Edit
+              </button>
+            </div>
+          )}
+          {mode === 'standard' && selected.length === 0 && (
+            <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#dc2626', marginTop: 4 }}>No questions configured yet — click Configure to add.</div>
+          )}
+          {mode === 'ai' && (
+            <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', marginTop: 2 }}>Questions adapt to each interaction</div>
+          )}
+        </div>
+        <div style={{ display: 'flex', borderRadius: 6, border: '1px solid rgba(0,0,0,0.12)', overflow: 'hidden', flexShrink: 0 }}>
+          {(['ai', 'standard'] as const).map(opt => {
+            const active = mode === opt
+            return (
+              <button key={opt} onClick={() => handleModeClick(opt)}
+                style={{ padding: '7px 16px', border: 'none', cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', background: active ? '#126bce' : 'transparent', color: active ? '#fff' : '#64748B', transition: 'background 0.15s, color 0.15s', borderRight: opt === 'ai' ? '1px solid rgba(0,0,0,0.12)' : 'none', whiteSpace: 'nowrap' }}>
+                {opt === 'ai' ? 'AI Generated' : 'Standard Questionnaire'}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </>
+  )
+}
+
+// ── Segmented control ─────────────────────────────────────────────────────────
+
+function Segmented({ options, value, onChange }: { options: string[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <div style={{ display: 'flex', borderRadius: 8, border: '1px solid #E2E8F0', overflow: 'hidden', width: 'fit-content' }}>
+      {options.map(opt => {
+        const active = value === opt
+        return (
+          <button key={opt}
+            style={{ padding: '8px 18px', border: 'none', cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', background: active ? '#126bce' : '#fff', color: active ? '#fff' : '#64748B', transition: 'background 0.15s, color 0.15s', borderRight: opt !== options[options.length - 1] ? '1px solid #E2E8F0' : 'none' }}
+            onClick={() => onChange(opt)}>
+            {opt}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// ── LinkedCampaignsTable ──────────────────────────────────────────────────────
+
+function LinkedCampaignsTable({ linkedIds }: { linkedIds: (string | number)[] }) {
+  // Since we don't have window.CAMPAIGNS in TS, render a placeholder
+  if (linkedIds.length === 0) {
+    return (
+      <div style={{ padding: '32px', textAlign: 'center', color: '#64748B', font: '400 14px/20px Inter, sans-serif', background: '#F8FAFC', borderRadius: 8, border: '1px solid #E2E8F0' }}>
+        No campaigns are linked to this template yet.
+      </div>
+    )
+  }
+  return (
+    <div style={{ border: '1px solid #E2E8F0', borderRadius: 8, overflow: 'hidden' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px', padding: '8px 16px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+        <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Campaign</span>
+        <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Status</span>
+      </div>
+      {linkedIds.map((id, i) => (
+        <div key={String(id)} style={{ display: 'grid', gridTemplateColumns: '1fr 140px', alignItems: 'center', padding: '12px 16px', borderBottom: i < linkedIds.length - 1 ? '1px solid #E2E8F0' : 'none', background: '#fff' }}>
+          <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A' }}>Campaign {String(id)}</div>
+          <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 10px', borderRadius: 999, background: '#DCFCE7', color: '#166534', font: '500 12px/16px Inter, sans-serif' }}>Active</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// ── CreateSurveyDesign ────────────────────────────────────────────────────────
+
+function CreateSurveyDesign({
+  onCancel,
+  onSave,
+  initial,
+}: {
+  onCancel: () => void
+  onSave: (d: SurveyDesign) => void
+  initial?: SurveyDesign
+}) {
+  const [d, setD] = useState<SurveyDesign>(initial ?? DEFAULT_DESIGN)
+  const set = <K extends keyof SurveyDesign>(k: K, v: SurveyDesign[K]) =>
+    setD(prev => ({ ...prev, [k]: v }))
+
+  const isEdit = !!initial
+  const [activeStep, setActiveStep] = useState(0)
+  const [visitedSteps, setVisitedSteps] = useState<Set<number>>(new Set())
+  const [saving, setSaving] = useState(false)
+  const [showPreview, setShowPreview] = useState(false)
+
+  function handleSaveTemplate() {
+    setSaving(true)
+    setTimeout(() => { onSave(d) }, 2500)
+  }
+
+  const [linkedIds] = useState<(string | number)[]>([1, 2, 7, 10, 5])
+
+  const STEPS = [
+    { n: 0, label: 'Identity',         done: !!d.name },
+    { n: 1, label: 'Survey Content',   done: !!d.defaultScaleQuestion },
+    { n: 2, label: 'Linked Campaigns', done: linkedIds.length > 0 },
+    { n: 3, label: 'Summary & Review', done: false },
+  ]
+
+  function stepState(s: typeof STEPS[number]): 'active' | 'done' | 'error' | 'default' {
+    if (s.n === activeStep) return 'active'
+    if (visitedSteps.has(s.n) && s.done) return 'done'
+    if (visitedSteps.has(s.n) && !s.done) return 'error'
+    return 'default'
+  }
+
+  function goNext() {
+    setVisitedSteps(prev => new Set([...prev, activeStep]))
+    setActiveStep(prev => Math.min(prev + 1, 4))
+  }
+
+  function goBack() {
+    setActiveStep(prev => Math.max(prev - 1, 0))
+  }
+
+  const canSave = !!d.name
+
+  // Step node colors
+  const nodeStyle = (st: string): React.CSSProperties => {
+    if (st === 'active') return { background: '#126bce', color: '#fff', border: '2px solid #126bce' }
+    if (st === 'done')   return { background: '#126bce', color: '#fff', border: '2px solid #126bce' }
+    if (st === 'error')  return { background: '#fff', color: '#dc2626', border: '2px solid #dc2626' }
+    return { background: '#fff', color: '#94A3B8', border: '2px solid #CBD5E1' }
+  }
+
+  return (
+    <div className="flex flex-col h-full bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-1.5 px-8 pt-4 text-xs text-[#64748B] flex-shrink-0">
+        <button className="hover:text-[#0F172A] transition-colors" onClick={onCancel}>Survey Templates</button>
+        <span className="text-[#CBD5E1]">/</span>
+        <span className="text-[#0F172A] font-medium">{isEdit ? d.name : 'New Survey Template'}</span>
+      </div>
+
+      {/* Page header */}
+      <div className="flex items-center gap-3 px-8 pt-3 pb-4 flex-shrink-0">
+        <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">
+          {isEdit ? d.name : 'New Survey Template'}
+        </h1>
+        <span className={cn(
+          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border',
+          d.channel === 'IVR'
+            ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+            : 'bg-[#EFF6FF] text-[#126bce] border-[#BFDBFE]'
+        )}>
+          {d.channel === 'IVR' ? (
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M5.2 2.6A6 6 0 0 1 14 8a6 6 0 0 1-2.1 4.6M3 5a5 5 0 0 0 0 6M6.5 6.2a2.5 2.5 0 0 1 0 3.6"/>
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <rect x="1" y="3" width="14" height="9" rx="1.5"/><path d="M5 14h6M8 12v2"/>
+            </svg>
+          )}
+          {d.channel === 'IVR' ? 'IVR' : 'Digital'}
+        </span>
+      </div>
+
+      {/* Wizard step bar */}
+      <div className="px-8 pb-4 flex-shrink-0 border-b border-[#E2E8F0]">
+        <div className="flex items-center">
+          {STEPS.map((s, i) => {
+            const st = stepState(s)
+            const prevDone = i > 0 && stepState(STEPS[i - 1]) === 'done'
+            return (
+              <div key={s.n} className="flex items-center">
+                {i > 0 && (
+                  <div className={cn('h-px w-8 mx-2', prevDone ? 'bg-[#126bce]' : 'bg-[#E2E8F0]')}/>
+                )}
+                <button
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={() => setActiveStep(s.n)}
+                >
+                  <div
+                    className="flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold flex-shrink-0 transition-all"
+                    style={nodeStyle(st)}
+                  >
+                    {st === 'done' ? (
+                      <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="2 6 5 9.5 10 2.5"/>
+                      </svg>
+                    ) : s.n + 1}
+                  </div>
+                  <span className={cn('text-sm font-medium whitespace-nowrap', st === 'active' ? 'text-[#126bce]' : 'text-[#64748B]')}>
+                    {s.label}
+                  </span>
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Wizard body */}
+      <div className="flex-1 overflow-y-auto px-8 py-6">
+
+        {/* Step 0: Identity */}
+        {activeStep === 0 && (() => {
+          const showErr = visitedSteps.has(0)
+          const nameErr = showErr && !d.name
+          return (
+            <div className="max-w-2xl">
+              <div className="mb-6">
+                <h2 className="text-base font-semibold text-[#0F172A] mb-1">Identity</h2>
+                <p className="text-sm text-[#64748B]">Name this template so your team knows when to use it.</p>
+              </div>
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                    Template Name<span className="text-[#dc2626] ml-0.5">*</span>
+                    <span className="float-right text-xs text-[#94A3B8] font-normal">{(d.name || '').length}/50</span>
+                  </label>
+                  <input
+                    className={cn('w-full px-3 py-2 text-sm border rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:ring-1', nameErr ? 'border-[#dc2626] focus:ring-[#dc2626]' : 'border-[#E2E8F0] focus:border-[#126bce] focus:ring-[#126bce]')}
+                    placeholder="e.g. Post-Chat CSAT"
+                    maxLength={50}
+                    value={d.name}
+                    onChange={e => set('name', e.target.value)}
+                  />
+                  {nameErr && (
+                    <div className="flex items-center gap-1 mt-1 text-xs text-[#dc2626]">
+                      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                        <circle cx="8" cy="8" r="6"/><line x1="8" y1="5" x2="8" y2="8.5"/><circle cx="8" cy="11" r=".6" fill="currentColor"/>
+                      </svg>
+                      Template name is required
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                    Description
+                    <span className="float-right text-xs text-[#94A3B8] font-normal">{(d.description || '').length}/200</span>
+                  </label>
+                  <textarea
+                    className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce] resize-none"
+                    rows={3}
+                    maxLength={200}
+                    placeholder="What this template is for and which campaigns should use it."
+                    value={d.description}
+                    onChange={e => set('description', e.target.value)}
+                  />
+                  <div className="mt-1 text-xs text-[#94A3B8]">Help your team understand when to apply this template.</div>
+                </div>
+              </div>
+            </div>
+          )
+        })()}
+
+        {/* Step 1: Survey Content */}
+        {activeStep === 1 && (() => {
+          return (
+            <div className="max-w-2xl space-y-6">
+
+              {/* Welcome Message card */}
+              <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
+                <div className="px-6 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+                  <h2 className="text-sm font-semibold text-[#0F172A]">Welcome Message</h2>
+                  <p className="text-xs text-[#64748B] mt-0.5">Optionally introduce the survey before the first question.</p>
+                </div>
+                <div className="px-6 py-5 bg-white space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-[#0F172A] mb-2">
+                      Message Mode<span className="text-[#dc2626] ml-0.5">*</span>
+                    </label>
+                    <div className="space-y-2">
+                      {(d.channel === 'IVR' ? [
+                        { v: 'with-optout',    label: 'Invitation with Opt Out',    desc: 'After hearing the message, the customer can press 1 to decline.' },
+                        { v: 'without-optout', label: 'Invitation without Opt Out', desc: 'The customer hears the message, then goes to the survey.' },
+                        { v: 'none',           label: 'None',                       desc: 'Survey starts immediately with no introduction.' },
+                      ] : [
+                        { v: 'with-optout',    label: 'Invitation with Opt Out',    desc: 'Customer can read the invitation & choose to decline it.' },
+                        { v: 'without-optout', label: 'Invitation without Opt Out', desc: 'Customer sees the invitation & start button only.' },
+                        { v: 'none',           label: 'None',                       desc: 'Survey starts immediately with no introduction.' },
+                      ] as { v: 'with-optout' | 'without-optout' | 'none'; label: string; desc: string }[]).map(opt => (
+                        <label key={opt.v}
+                          className={cn('flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors', d.welcomeMode === opt.v ? 'border-[#126bce] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]')}>
+                          <input type="radio" name="welcomeMode" value={opt.v} checked={d.welcomeMode === opt.v}
+                            onChange={() => set('welcomeMode', opt.v)} className="sr-only"/>
+                          <div className={cn('flex-shrink-0 mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center', d.welcomeMode === opt.v ? 'border-[#126bce]' : 'border-[#CBD5E1]')}>
+                            {d.welcomeMode === opt.v && <div className="w-2 h-2 rounded-full bg-[#126bce]"/>}
+                          </div>
+                          <div>
+                            <div className="text-sm font-medium text-[#0F172A]">{opt.label}</div>
+                            <div className="text-xs text-[#64748B] mt-0.5">{opt.desc}</div>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {d.welcomeMode !== 'none' && (
+                    <div>
+                      <label className="block text-sm font-medium text-[#0F172A] mb-2">Invitation Text</label>
+                      <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+                        <div className="flex justify-end mb-2">
+                          <span className={cn('text-xs', (d.welcomeMessage || '').length > 220 ? 'text-[#f97316]' : 'text-[#94A3B8]')}>
+                            {(d.welcomeMessage || '').length}/240
+                          </span>
+                        </div>
+                        <textarea
+                          className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce] resize-y min-h-[72px]"
+                          rows={3}
+                          maxLength={240}
+                          placeholder={`"{{First Name}}", we'd love to hear about your experience today. Just two minutes of your time.`}
+                          value={d.welcomeMessage}
+                          onChange={e => set('welcomeMessage', e.target.value)}
+                        />
+                        {d.channel === 'Digital' && (
+                          <div className={cn('grid gap-3 mt-4 pt-3 border-t border-[#E2E8F0]', d.welcomeMode === 'with-optout' ? 'grid-cols-2' : 'grid-cols-1')}>
+                            <div>
+                              <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] mb-1">Start survey button label</div>
+                              <input className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-[#F1F5F9] text-[#64748B] cursor-not-allowed" disabled readOnly value={d.buttonToStart}/>
+                            </div>
+                            {d.welcomeMode === 'with-optout' && (
+                              <div>
+                                <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] mb-1">Opt-out button label</div>
+                                <input className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-[#F1F5F9] text-[#64748B] cursor-not-allowed" disabled readOnly value={d.buttonToOptOut}/>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Question Configuration card */}
+              <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
+                <div className="px-6 py-4 bg-white border-b border-[#E2E8F0]">
+                  <h2 className="text-sm font-semibold text-[#0F172A]">Question Configuration</h2>
+                  <p className="text-xs text-[#64748B] mt-0.5">Choose how survey questions are generated per channel. AI Generated adapts to each interaction; Standard Questionnaire lets you pick up to 5 questions from the template library.</p>
+                </div>
+                <div className="px-6 py-5 bg-white space-y-4">
+                  {d.channel === 'Digital' && (
+                    <ChannelQuestionMode
+                      label="Digital Chat"
+                      mode={d.questionModeDigital}
+                      onModeChange={v => set('questionModeDigital', v)}
+                      selected={d.standardQuestionsDigital}
+                      onSelectedChange={v => set('standardQuestionsDigital', v)}
+                    />
+                  )}
+                  {d.channel === 'IVR' && (
+                    <ChannelQuestionMode
+                      label="IVR"
+                      mode={d.questionModeIVR}
+                      onModeChange={v => set('questionModeIVR', v)}
+                      selected={d.standardQuestionsIVR}
+                      onSelectedChange={v => set('standardQuestionsIVR', v)}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* Rating Format — Digital + AI Generated only */}
+              {d.channel === 'Digital' && d.questionModeDigital === 'ai' && (
+                <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
+                  <div className="px-6 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+                    <h2 className="text-sm font-semibold text-[#0F172A]">Rating Format</h2>
+                    <p className="text-xs text-[#64748B] mt-0.5">Choose the rating scale and how answer options are displayed.</p>
+                  </div>
+                  <div className="px-6 py-5 bg-white space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="text-sm font-medium text-[#0F172A]">
+                          Digital Display Style<span className="text-[#dc2626] ml-0.5">*</span>
+                        </label>
+                        <button
+                          className="flex items-center gap-1.5 text-xs text-[#126bce] hover:underline"
+                          onClick={() => setShowPreview(true)}
+                        >
+                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/>
+                          </svg>
+                          Preview
+                        </button>
+                      </div>
+                      <Segmented
+                        options={['Quick Reply', 'List Picker']}
+                        value={d.displayStyle}
+                        onChange={v => set('displayStyle', v)}
+                      />
+                      <div className="mt-2 text-xs text-[#64748B]">
+                        {d.displayStyle === 'Quick Reply'
+                          ? 'Inline tappable bubbles — fastest to answer, best for mobile.'
+                          : 'Rating options as a scrollable list — good for desktop.'}
+                      </div>
+                    </div>
+
+                    {d.displayStyle === 'List Picker' && (
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                          List Picker Label<span className="text-[#dc2626] ml-0.5">*</span>
+                        </label>
+                        <input
+                          className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce]"
+                          maxLength={20}
+                          placeholder="Rate your experience"
+                          value={d.listPickerLabel}
+                          onChange={e => set('listPickerLabel', e.target.value)}
+                        />
+                        <div className="mt-1 text-xs text-[#94A3B8]">{(d.listPickerLabel || '').length}/20 characters</div>
+                      </div>
+                    )}
+
+                    {/* Preview modal */}
+                    {showPreview && createPortal(
+                      <div
+                        style={{ position: 'fixed', inset: 0, zIndex: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.40)' }}
+                        onClick={() => setShowPreview(false)}
+                      >
+                        <div
+                          style={{ background: '#fff', borderRadius: 16, padding: '28px 28px 24px', width: 380, boxShadow: '0px 12px 24px rgba(0,0,0,0.12)' }}
+                          onClick={e => e.stopPropagation()}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+                            <div>
+                              <div style={{ font: '600 15px/20px Inter, sans-serif', color: '#0F172A' }}>
+                                {d.displayStyle === 'Quick Reply' ? 'Quick Reply' : 'List Picker'} Preview
+                              </div>
+                              <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', marginTop: 2 }}>How customers will see the survey</div>
+                            </div>
+                            <button onClick={() => setShowPreview(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4 }}>
+                              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                                <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+                              </svg>
+                            </button>
+                          </div>
+                          <div style={{ background: '#f5f7f9', borderRadius: 12, padding: '16px 14px', border: '1px solid rgba(0,0,0,0.08)' }}>
+                            <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+                              <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#126bce', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                <svg viewBox="0 0 16 16" width="14" height="14" fill="white"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="white"/></svg>
+                              </div>
+                              <div style={{ background: '#fff', borderRadius: '4px 12px 12px 12px', padding: '10px 12px', font: '400 13px/18px Inter, sans-serif', color: '#0F172A', boxShadow: '0 1px 2px rgba(0,0,0,0.06)', maxWidth: 260 }}>
+                                {d.defaultScaleQuestion || 'On a scale of 1 to 5, how would you rate your experience today?'}
+                              </div>
+                            </div>
+                            {d.displayStyle === 'Quick Reply' ? (
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingLeft: 36 }}>
+                                {['1', '2', '3', '4', '5'].map(n => (
+                                  <div key={n} style={{ background: '#fff', border: '1px solid #126bce', borderRadius: 20, padding: '6px 14px', font: '500 13px/18px Inter, sans-serif', color: '#126bce', cursor: 'pointer' }}>{n}</div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div style={{ paddingLeft: 36 }}>
+                                <div style={{ background: '#fff', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.08)' }}>
+                                  {d.listPickerLabel && (
+                                    <div style={{ padding: '8px 14px', font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(0,0,0,0.06)', background: '#f5f7f9' }}>
+                                      {d.listPickerLabel}
+                                    </div>
+                                  )}
+                                  {['1 — Poor', '2 — Fair', '3 — Good', '4 — Very Good', '5 — Excellent'].map((r, i, arr) => (
+                                    <div key={r} style={{ padding: '10px 14px', font: '400 13px/18px Inter, sans-serif', color: '#0F172A', borderBottom: i < arr.length - 1 ? '1px solid rgba(0,0,0,0.06)' : 'none', cursor: 'pointer' }}>{r}</div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                          <div style={{ marginTop: 16, font: '400 12px/16px Inter, sans-serif', color: '#64748B', textAlign: 'center' }}>
+                            Click outside or press × to close
+                          </div>
+                        </div>
+                      </div>,
+                      document.body
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })()}
+
+        {/* Step 2: Linked Campaigns */}
+        {activeStep === 2 && (
+          <div className="max-w-2xl">
+            <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
+              <div className="px-6 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+                <h2 className="text-sm font-semibold text-[#0F172A]">Linked Campaigns</h2>
+                {isEdit && (
+                  <p className="text-xs text-[#64748B] mt-0.5">Campaigns currently using this template. To link or unlink campaigns, edit the individual campaign.</p>
+                )}
+              </div>
+              <div className="px-6 py-5 bg-white">
+                {!isEdit ? (
+                  <div className="flex flex-col items-center justify-center py-10 text-center bg-[#F8FAFC] rounded-lg border border-dashed border-[#CBD5E1]">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
+                    <p className="text-sm font-medium text-[#0F172A] mb-1">No campaigns linked yet</p>
+                    <p className="text-xs text-[#64748B] max-w-sm">
+                      Save this template first, then go to a Campaign and select this template to link it. Linked campaigns will appear here automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <LinkedCampaignsTable linkedIds={linkedIds} />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Summary & Review */}
+        {activeStep === 3 && (() => {
+          const missingRequired = !d.name
+
+          const SRSection = ({ title, num, children, noEdit }: { title: string; num: number; children: React.ReactNode; noEdit?: boolean }) => (
+            <div className="border border-[#E2E8F0] rounded-xl overflow-hidden mb-4">
+              <div className="flex items-center gap-3 px-5 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+                <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#126bce] text-white text-xs font-semibold flex-shrink-0">{num}</span>
+                <span className="text-sm font-semibold text-[#0F172A] flex-1">{title}</span>
+                {!noEdit && (
+                  <button
+                    className="flex items-center gap-1.5 text-xs text-[#126bce] hover:underline"
+                    onClick={() => setActiveStep(num - 1)}
+                  >
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                      <path d="M11 2.5a2 2 0 0 1 2.8 2.8L5 14l-3.5.8.8-3.5z"/>
+                    </svg>
+                    Edit
+                  </button>
+                )}
+              </div>
+              <div className="px-5 py-4 bg-white">{children}</div>
+            </div>
+          )
+
+          const SRRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
+            <div className="flex gap-4 py-2 border-b border-[#F0F4F8] last:border-b-0 text-sm">
+              <div className="w-44 flex-shrink-0 text-[#64748B] font-medium">{label}</div>
+              <div className="flex-1 text-[#0F172A]">{children || <span className="text-[#94A3B8]">—</span>}</div>
+            </div>
+          )
+
+          return (
+            <div className="max-w-2xl">
+              <div className="mb-5">
+                <h2 className="text-base font-semibold text-[#0F172A] mb-1">Summary &amp; Review</h2>
+                <p className="text-sm text-[#64748B]">Review every setting before saving. Click Edit on any section to go back.</p>
+              </div>
+
+              {missingRequired && (
+                <div className="flex items-center gap-3 px-4 py-3 bg-[#FFF0F0] border border-[#FECACA] rounded-lg mb-4 text-sm text-[#dc2626]">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                    <circle cx="8" cy="8" r="6"/><line x1="8" y1="5" x2="8" y2="8.5"/><circle cx="8" cy="11" r=".6" fill="currentColor"/>
+                  </svg>
+                  Some required fields are incomplete. Return to the relevant steps to fill them in.
+                </div>
+              )}
+
+              <SRSection title="Identity" num={1}>
+                <SRRow label="Template Name">
+                  {d.name || <span className="text-[#dc2626]">Required</span>}
+                </SRRow>
+                {d.description && <SRRow label="Description">{d.description}</SRRow>}
+              </SRSection>
+
+              <SRSection title="Survey Content" num={2}>
+                <SRRow label="Survey Channel">{d.channel || 'Digital'}</SRRow>
+                <SRRow label="Welcome Message">
+                  {d.welcomeMode === 'with-optout'    ? 'Invitation with Opt Out' :
+                   d.welcomeMode === 'without-optout' ? 'Invitation without Opt Out' : 'None'}
+                </SRRow>
+                {d.welcomeMode !== 'none' && d.welcomeMessage && (
+                  <SRRow label="Invitation Text">
+                    <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>{d.welcomeMessage}</span>
+                  </SRRow>
+                )}
+                {d.channel === 'Digital' && d.questionModeDigital === 'ai' && (
+                  <SRRow label="Display Style">{d.displayStyle || 'Quick Reply'}</SRRow>
+                )}
+                <SRRow label="Rating Question">
+                  {d.defaultScaleQuestion || <span className="text-[#dc2626]">Required</span>}
+                </SRRow>
+                {d.defaultCommentQuestion && <SRRow label="Follow-up Question">{d.defaultCommentQuestion}</SRRow>}
+              </SRSection>
+
+              <SRSection title="Linked Campaigns" num={3} noEdit>
+                <LinkedCampaignsTable linkedIds={linkedIds} />
+              </SRSection>
+            </div>
+          )
+        })()}
+
+      </div>
+
+      {/* Wizard footer */}
+      <div className="flex items-center gap-3 px-8 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex-shrink-0">
+        <button
+          className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0F172A] px-4 py-2 hover:bg-[#F8FAFC] transition-colors"
+          onClick={onCancel}
+        >Cancel</button>
+        <span className="flex-1"/>
+        {activeStep < 3 ? (
+          <>
+            {activeStep > 0 && (
+              <button
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0F172A] px-4 py-2 hover:bg-[#F8FAFC] transition-colors"
+                onClick={goBack}
+              >← Back</button>
+            )}
+            <button
+              className="inline-flex items-center gap-2 rounded-lg bg-[#126bce] text-white text-sm font-medium px-4 py-2 hover:bg-[#0f5ab8] transition-colors"
+              onClick={goNext}
+            >
+              {activeStep === 2 ? 'Review →' : 'Next →'}
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0F172A] px-4 py-2 hover:bg-[#F8FAFC] transition-colors"
+              onClick={goBack}
+            >← Back</button>
+            <button
+              className={cn('inline-flex items-center gap-2 rounded-lg text-sm font-medium px-4 py-2 transition-colors', canSave ? 'bg-[#126bce] text-white hover:bg-[#0f5ab8]' : 'bg-[#E2E8F0] text-[#94A3B8] cursor-not-allowed')}
+              disabled={!canSave}
+              onClick={handleSaveTemplate}
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="4 13 10 19 20 5"/>
+              </svg>
+              {isEdit ? 'Save changes' : 'Save template'}
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Save success overlay */}
+      {saving && createPortal(
+        <div style={{ position: 'fixed', inset: 0, zIndex: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.50)' }}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: '40px 48px', textAlign: 'center', boxShadow: '0 20px 48px rgba(0,0,0,0.18)', minWidth: 320 }}>
+            <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="4 13 10 19 20 5"/>
+              </svg>
+            </div>
+            <h2 style={{ font: '600 18px/24px Inter, sans-serif', color: '#0F172A', margin: '0 0 8px' }}>Template Saved!</h2>
+            <p style={{ font: '400 14px/20px Inter, sans-serif', color: '#64748B', margin: 0 }}>"{d.name}" is ready to use in campaigns.</p>
+          </div>
+        </div>,
+        document.body
+      )}
+    </div>
+  )
+}
+
+// ── SurveyTemplatesPage — main export ─────────────────────────────────────────
+
+export function SurveyTemplatesPage() {
+  const [view, setView] = useState<ViewMode>('list')
+  const [openDesign, setOpenDesign] = useState<SurveyDesign | null>(null)
+  const [editDesign, setEditDesign] = useState<SurveyDesign | null>(null)
+  const [newDesigns, setNewDesigns] = useState<SurveyDesign[]>([])
+  const [createChannel, setCreateChannel] = useState<'Digital' | 'IVR'>('Digital')
+
+  const handleCreate = (channel: string) => {
+    setCreateChannel(channel as 'Digital' | 'IVR')
+    setEditDesign(null)
+    setView('create')
+  }
+
+  const handleOpen = (d: SurveyDesign) => {
+    setOpenDesign(d)
+    setView('detail')
+  }
+
+  const handleEdit = (d: SurveyDesign) => {
+    setEditDesign(d)
+    setView('edit')
+  }
+
+  const handleSave = (d: SurveyDesign) => {
+    const saved: SurveyDesign = {
+      ...d,
+      id: d.id || `design-${Date.now()}`,
+      updated: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      isNew: true,
+      channel: createChannel,
+    }
+    setNewDesigns(prev => {
+      const existing = prev.findIndex(x => x.id === saved.id)
+      if (existing >= 0) {
+        const next = [...prev]
+        next[existing] = saved
+        return next
+      }
+      return [saved, ...prev]
+    })
+    setView('list')
+  }
+
+  const handleCancel = () => {
+    setView('list')
+  }
+
+  return (
+    <div className="h-full overflow-auto bg-[#F3F5F6] p-6">
+      {view === 'list' && (
+        <SurveyDesignsGrid
+          onCreate={handleCreate}
+          onOpen={handleOpen}
+          onEdit={handleEdit}
+          newDesigns={newDesigns}
+        />
+      )}
+      {view === 'detail' && openDesign && (
+        <SurveyTemplateDetail
+          design={openDesign}
+          onBack={() => setView('list')}
+          onEdit={handleEdit}
+        />
+      )}
+      {(view === 'create' || view === 'edit') && (
+        <CreateSurveyDesign
+          onCancel={handleCancel}
+          onSave={handleSave}
+          initial={view === 'edit' ? (editDesign ?? undefined) : { ...DEFAULT_DESIGN, channel: createChannel }}
+        />
+      )}
+    </div>
+  )
+}
