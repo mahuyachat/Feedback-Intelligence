@@ -892,8 +892,11 @@ function QuestionWizard({
                               <circle cx="11" cy="3.5" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="11" cy="12.5" r="1.3"/>
                             </svg>
                             <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-                                <span style={{ font: '400 14px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || def.text}</span>
+                              <span style={{ font: '400 14px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || def.text}</span>
+                              <div style={{ marginTop: 8 }}>
+                                <span style={{ font: '500 11px/16px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '3px 9px', borderRadius: 999 }}>{tm.label}</span>
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 14, marginTop: 10 }}>
                                 <button
                                   onClick={() => setEditingItem(item)}
                                   style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 7, border: '1px solid #E2E8F0', background: '#fff', font: '500 12px/16px Inter, sans-serif', color: '#0F172A', cursor: 'pointer', flexShrink: 0 }}
@@ -903,9 +906,6 @@ function QuestionWizard({
                                   </svg>
                                   Edit
                                 </button>
-                              </div>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
-                                <span style={{ font: '500 11px/16px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '3px 9px', borderRadius: 999 }}>{tm.label}</span>
                                 <button
                                   onClick={() => removeQuestion(item.id)}
                                   style={{ background: 'none', border: 'none', cursor: 'pointer', font: '400 12px/16px Inter, sans-serif', color: '#64748B', padding: 0 }}
@@ -1026,8 +1026,11 @@ function QuestionWizard({
                       </svg>
                       <span style={{ font: '600 12px/16px Inter, sans-serif', color: '#126bce', marginTop: 2, flexShrink: 0, minWidth: 16 }}>{idx + 1}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-                          <span style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || q.text}</span>
+                        <span style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || q.text}</span>
+                        <div style={{ marginTop: 8 }}>
+                          <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999 }}>{tm.label}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 14, marginTop: 10 }}>
                           <button
                             onClick={() => setEditingItem(item)}
                             style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 7, border: '1px solid #E2E8F0', background: '#fff', font: '500 12px/16px Inter, sans-serif', color: '#0F172A', cursor: 'pointer', flexShrink: 0 }}
@@ -1037,9 +1040,6 @@ function QuestionWizard({
                             </svg>
                             Edit
                           </button>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
-                          <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999 }}>{tm.label}</span>
                           <button
                             onClick={() => removeQuestion(item.id)}
                             style={{ background: 'none', border: 'none', cursor: 'pointer', font: '400 12px/16px Inter, sans-serif', color: '#64748B' }}
@@ -1345,8 +1345,11 @@ function ChannelQuestionMode({
                     <circle cx="11" cy="3.5" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="11" cy="12.5" r="1.3"/>
                   </svg>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="text-sm text-[#0F172A]">{item.editedText || def.text}</span>
+                    <span className="text-sm text-[#0F172A]">{item.editedText || def.text}</span>
+                    <div className="mt-2">
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ color: tm.color, background: tm.bg }}>{tm.label}</span>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-end gap-3.5">
                       <button
                         onClick={() => setEditingItem(item)}
                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[#E2E8F0] bg-white text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] transition-colors flex-shrink-0"
@@ -1356,9 +1359,6 @@ function ChannelQuestionMode({
                         </svg>
                         Edit
                       </button>
-                    </div>
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ color: tm.color, background: tm.bg }}>{tm.label}</span>
                       <button
                         onClick={() => onSelectedChange(selected.filter(q => q.id !== item.id))}
                         className="text-xs text-[#64748B] hover:text-[#dc2626] transition-colors"
