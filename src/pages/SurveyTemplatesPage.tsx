@@ -607,6 +607,13 @@ function SurveyTemplateDetail({
 
 // ── QuestionWizard ─────────────────────────────────────────────────────────────
 
+const AI_GENERATED_DEFS: QuestionDef[] = [
+  { id: 'ai-billing-scale', text: 'How satisfied were you with the support you received for your recent billing enquiry?', type: 'scale' },
+  { id: 'ai-billing-text',  text: 'Please tell us what went well or what could have been better during your billing support interaction.', type: 'text' },
+]
+
+const AI_DEFAULT_PROMPT = "I would like to create a satisfaction survey with 2 questions. 1st question should be a scale question followed by an open text question. The questions should be related to last customer interaction with an agent on billing enquiry"
+
 function QuestionWizard({
   channelLabel,
   initialSelected,
@@ -633,9 +640,24 @@ function QuestionWizard({
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({}
   )
   const [wizardMode, setWizardMode] = useState<'ai' | 'template'>('ai')
-  const [aiPrompt, setAiPrompt] = useState('')
+  const [aiPrompt, setAiPrompt] = useState(AI_DEFAULT_PROMPT)
   const [aiGenerating, setAiGenerating] = useState(false)
-  const [aiGenerated, setAiGenerated] = useState(false)
+
+  const addAiQuestions = () => {
+    setSelected(prev => {
+      const withoutAi = prev.filter(q => !AI_GENERATED_DEFS.some(def => def.id === q.id))
+      const newItems: QuestionItem[] = AI_GENERATED_DEFS.map(def => ({
+        id: def.id,
+        editedText: def.text,
+        scaleLabels: def.type === 'nps' ? Array(11).fill('') : ['', '', '', '', ''],
+        yesnoLabels: def.type === 'yesno' ? ['Yes', 'No'] : undefined,
+        displayStyle: 'Quick Reply',
+        menuLabel: '',
+        fallbackText: def.fallbackText ?? '',
+      }))
+      return [...withoutAi, ...newItems].slice(0, MAX)
+    })
+  }
 
   const selectedIds = selected.map(q => q.id)
   const available = QUESTION_BANK.filter(q => !selectedIds.includes(q.id))
@@ -794,7 +816,7 @@ function QuestionWizard({
                   disabled={!aiPrompt.trim() || aiGenerating}
                   onClick={() => {
                     setAiGenerating(true)
-                    setTimeout(() => { setAiGenerating(false); setAiGenerated(true) }, 1800)
+                    setTimeout(() => { setAiGenerating(false); addAiQuestions() }, 1800)
                   }}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '9px 20px', borderRadius: 8, border: 'none', background: aiPrompt.trim() ? '#126bce' : '#E2E8F0', color: aiPrompt.trim() ? '#fff' : '#94A3B8', font: '500 13px/18px Inter, sans-serif', cursor: aiPrompt.trim() ? 'pointer' : 'not-allowed', transition: 'background 0.15s' }}
                 >
@@ -815,11 +837,52 @@ function QuestionWizard({
                   )}
                 </button>
               </div>
-              {aiGenerated && (
-                <div style={{ marginTop: 16, padding: '14px 16px', borderRadius: 10, background: '#f0fdf4', border: '1px solid #bbf7d0', font: '400 13px/20px Inter, sans-serif', color: '#166534' }}>
-                  ✓ Questions generated. Switch to <button onClick={() => setWizardMode('template')} style={{ background: 'none', border: 'none', cursor: 'pointer', font: '500 13px/20px Inter, sans-serif', color: '#126bce', padding: 0, textDecoration: 'underline' }}>Questions from Template</button> to review and configure them.
-                </div>
-              )}
+              {(() => {
+                const aiSelectedItems = selected.filter(item => AI_GENERATED_DEFS.some(def => def.id === item.id))
+                if (aiSelectedItems.length === 0) return null
+                return (
+                  <div style={{ marginTop: 20 }}>
+                    <div style={{ font: '500 12px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
+                      Static Questions Added
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {aiSelectedItems.map(item => {
+                        const def = AI_GENERATED_DEFS.find(d => d.id === item.id)!
+                        const tm = Q_TYPE_META[def.type] || Q_TYPE_META.text
+                        return (
+                          <div key={item.id} style={{ padding: '12px 14px', borderRadius: 10, background: '#EFF6FF', border: '1.5px solid #BFDBFE', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                            <svg viewBox="0 0 16 16" width="14" height="14" fill="#94A3B8" style={{ flexShrink: 0, marginTop: 4 }}>
+                              <circle cx="5" cy="3.5" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="5" cy="12.5" r="1.3"/>
+                              <circle cx="11" cy="3.5" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="11" cy="12.5" r="1.3"/>
+                            </svg>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                                <span style={{ font: '400 14px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || def.text}</span>
+                                <button
+                                  onClick={() => { setWizardMode('template'); setExpandedIds(prev => ({ ...prev, [item.id]: true })) }}
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 7, border: '1px solid #E2E8F0', background: '#fff', font: '500 12px/16px Inter, sans-serif', color: '#0F172A', cursor: 'pointer', flexShrink: 0 }}
+                                >
+                                  <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                                  </svg>
+                                  Edit
+                                </button>
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+                                <span style={{ font: '500 11px/16px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '3px 9px', borderRadius: 999 }}>{tm.label}</span>
+                                <button
+                                  onClick={() => removeQuestion(item.id)}
+                                  style={{ background: 'none', border: 'none', cursor: 'pointer', font: '400 12px/16px Inter, sans-serif', color: '#64748B', padding: 0 }}
+                                >Remove</button>
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })()}
             </div>
             <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
           </div>
@@ -896,7 +959,7 @@ function QuestionWizard({
                 </div>
               )}
               {selected.map((item, idx) => {
-                const q = QUESTION_BANK.find(x => x.id === item.id)
+                const q = QUESTION_BANK.find(x => x.id === item.id) || AI_GENERATED_DEFS.find(x => x.id === item.id)
                 if (!q) return null
                 const isOver = dragOverIdx === idx
                 const isExpanded = !!expandedIds[item.id]
