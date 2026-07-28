@@ -1257,6 +1257,45 @@ function ChannelQuestionMode({
             )
           })}
         </div>
+
+        {mode === 'standard' && selected.length > 0 && (
+          <div className="mt-4 flex flex-col gap-2">
+            {selected.map(item => {
+              const def = QUESTION_BANK.find(x => x.id === item.id) || AI_GENERATED_DEFS.find(x => x.id === item.id)
+              if (!def) return null
+              const tm = Q_TYPE_META[def.type] || Q_TYPE_META.text
+              return (
+                <div key={item.id} className="flex items-start gap-2.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-3">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="#94A3B8" className="flex-shrink-0 mt-1">
+                    <circle cx="5" cy="3.5" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="5" cy="12.5" r="1.3"/>
+                    <circle cx="11" cy="3.5" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="11" cy="12.5" r="1.3"/>
+                  </svg>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-sm text-[#0F172A]">{item.editedText || def.text}</span>
+                      <button
+                        onClick={() => setWizardOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[#E2E8F0] bg-white text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] transition-colors flex-shrink-0"
+                      >
+                        <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                        </svg>
+                        Edit
+                      </button>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ color: tm.color, background: tm.bg }}>{tm.label}</span>
+                      <button
+                        onClick={() => onSelectedChange(selected.filter(q => q.id !== item.id))}
+                        className="text-xs text-[#64748B] hover:text-[#dc2626] transition-colors"
+                      >Remove</button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
     </>
   )
