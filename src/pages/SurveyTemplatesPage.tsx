@@ -31,6 +31,7 @@ interface SurveyDesign {
   usedBy?: number
   updated: string
   owner: string
+  status?: 'active' | 'draft'
   isDefault?: boolean
   isNew?: boolean
   questionModeDigital: 'ai' | 'standard'
@@ -85,6 +86,7 @@ const SEED_DESIGNS: SurveyDesign[] = [
     usedBy: 3,
     updated: '',
     owner: 'Maria Cohen',
+    status: 'active',
     isDefault: true,
     questionModeDigital: 'ai',
     questionModeIVR: 'ai',
@@ -117,6 +119,7 @@ const DEFAULT_DESIGN: SurveyDesign = {
   freeText: 'Conditional',
   expiryMinutes: 2880,
   realtimeAlerts: true,
+  status: 'active',
   updated: '',
   owner: '',
 }
@@ -278,7 +281,7 @@ function SurveyDesignsGrid({
           <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          New {channelTab} Template
+          New Survey
         </button>
       </div>
 
@@ -351,6 +354,7 @@ function SurveyDesignsGrid({
           <thead>
             <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
               <th className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide">Survey template</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide w-24">Status</th>
               <th className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide">Channels</th>
               <th
                 className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide cursor-pointer select-none"
@@ -378,6 +382,19 @@ function SurveyDesignsGrid({
                     {d.description}
                   </div>
                 </td>
+                <td className="px-4 py-4">
+                  {d.status === 'draft' ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] flex-shrink-0"/>
+                      Draft
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] flex-shrink-0"/>
+                      Active
+                    </span>
+                  )}
+                </td>
                 <td className="px-4 py-4 text-sm text-[#0F172A]">{d.channel || 'Digital'}</td>
                 <td className="px-4 py-4">
                   <div className="text-sm text-[#0F172A]">{d.updated || <span className="text-[#94A3B8]">—</span>}</div>
@@ -395,7 +412,7 @@ function SurveyDesignsGrid({
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-sm text-[#94A3B8]">
+                <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#94A3B8]">
                   No templates match the current filter.
                 </td>
               </tr>
@@ -484,7 +501,18 @@ function SurveyTemplateDetail({
 
       {/* Page header */}
       <div className="flex items-center justify-between px-8 pt-3 pb-4 flex-shrink-0">
-        <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">{d.name}</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">{d.name}</h1>
+          {d.status === 'draft' ? (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] flex-shrink-0"/>Draft
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] flex-shrink-0"/>Active
+            </span>
+          )}
+        </div>
         <button
           className="inline-flex items-center gap-2 rounded-lg bg-[#126bce] text-white text-sm font-medium px-4 py-2 hover:bg-[#0f5ab8] transition-colors"
           onClick={() => onEdit(d)}
@@ -1142,11 +1170,13 @@ function CreateSurveyDesign({
   const [activeStep, setActiveStep] = useState(0)
   const [visitedSteps, setVisitedSteps] = useState<Set<number>>(new Set())
   const [saving, setSaving] = useState(false)
+  const [savedAsDraft, setSavedAsDraft] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
 
-  function handleSaveTemplate() {
+  function handleSaveTemplate(asDraft = false) {
+    setSavedAsDraft(asDraft)
     setSaving(true)
-    setTimeout(() => { onSave(d) }, 2500)
+    setTimeout(() => { onSave({ ...d, status: asDraft ? 'draft' : 'active' }) }, 2500)
   }
 
   const [linkedIds] = useState<(string | number)[]>([1, 2, 7, 10, 5])
@@ -1674,15 +1704,27 @@ function CreateSurveyDesign({
               className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0F172A] px-4 py-2 hover:bg-[#F8FAFC] transition-colors"
               onClick={goBack}
             >← Back</button>
+            {!isEdit && (
+              <button
+                className={cn('inline-flex items-center gap-2 rounded-lg border text-sm font-medium px-4 py-2 transition-colors', canSave ? 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC]' : 'border-[#E2E8F0] bg-white text-[#94A3B8] cursor-not-allowed opacity-50')}
+                disabled={!canSave}
+                onClick={() => handleSaveTemplate(true)}
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
+                Save as draft
+              </button>
+            )}
             <button
               className={cn('inline-flex items-center gap-2 rounded-lg text-sm font-medium px-4 py-2 transition-colors', canSave ? 'bg-[#126bce] text-white hover:bg-[#0f5ab8]' : 'bg-[#E2E8F0] text-[#94A3B8] cursor-not-allowed')}
               disabled={!canSave}
-              onClick={handleSaveTemplate}
+              onClick={() => handleSaveTemplate(false)}
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="4 13 10 19 20 5"/>
               </svg>
-              {isEdit ? 'Save changes' : 'Save template'}
+              {isEdit ? 'Save changes' : 'Publish'}
             </button>
           </>
         )}
@@ -1697,8 +1739,14 @@ function CreateSurveyDesign({
                 <polyline points="4 13 10 19 20 5"/>
               </svg>
             </div>
-            <h2 style={{ font: '600 18px/24px Inter, sans-serif', color: '#0F172A', margin: '0 0 8px' }}>Template Saved!</h2>
-            <p style={{ font: '400 14px/20px Inter, sans-serif', color: '#64748B', margin: 0 }}>"{d.name}" is ready to use in campaigns.</p>
+            <h2 style={{ font: '600 18px/24px Inter, sans-serif', color: '#0F172A', margin: '0 0 8px' }}>
+              {savedAsDraft ? 'Saved as Draft' : 'Template Published!'}
+            </h2>
+            <p style={{ font: '400 14px/20px Inter, sans-serif', color: '#64748B', margin: 0 }}>
+              {savedAsDraft
+                ? `"${d.name}" was saved as a draft. Publish it when it's ready.`
+                : `"${d.name}" is now active and ready to use in campaigns.`}
+            </p>
           </div>
         </div>,
         document.body
@@ -1737,6 +1785,7 @@ export function SurveyTemplatesPage() {
       ...d,
       id: d.id || `design-${Date.now()}`,
       updated: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      status: d.status ?? 'active',
       isNew: true,
       channel: createChannel,
     }
