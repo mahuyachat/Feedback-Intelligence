@@ -1302,6 +1302,7 @@ function QuestionSettingsModal({
   const [menuLabel, setMenuLabel] = useState(item.menuLabel || '')
   const [fallbackText, setFallbackText] = useState(item.fallbackText || '')
   const [showPreview, setShowPreview] = useState(false)
+  const [activeSection, setActiveSection] = useState<'channel' | 'other'>('channel')
 
   const questionText = item.editedText || def.text
 
@@ -1317,7 +1318,7 @@ function QuestionSettingsModal({
         onClick={e => { if (e.target === e.currentTarget) onClose() }}
       >
         <div
-          style={{ background: '#fff', width: '100%', maxWidth: 640, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+          style={{ background: '#fff', width: '100%', maxWidth: 760, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
           onClick={e => e.stopPropagation()}
         >
           {/* Header */}
@@ -1331,12 +1332,57 @@ function QuestionSettingsModal({
           </div>
 
           {/* Body */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
-            <div style={{ background: '#EFF6FF', borderRadius: 10, padding: '14px 18px', marginBottom: 16 }}>
-              <span style={{ font: '600 15px/20px Inter, sans-serif', color: '#0F172A' }}>Channel Specific Configuration</span>
+          <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+
+            {/* Left nav */}
+            <div style={{ width: 190, flexShrink: 0, borderRight: '1px solid rgba(0,0,0,0.08)', padding: 12, overflowY: 'auto', background: '#F8FAFC' }}>
+              {([
+                {
+                  key: 'channel' as const,
+                  label: 'Channel Settings',
+                  icon: (
+                    <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                  ),
+                },
+                {
+                  key: 'other' as const,
+                  label: 'Other Settings',
+                  icon: (
+                    <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+                    </svg>
+                  ),
+                },
+              ]).map(nav => {
+                const active = activeSection === nav.key
+                return (
+                  <button
+                    key={nav.key}
+                    onClick={() => setActiveSection(nav.key)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 10px', borderRadius: 8, border: 'none', background: active ? '#EFF6FF' : 'transparent', cursor: 'pointer', marginBottom: 4, textAlign: 'left' }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 7, background: active ? '#126bce' : 'transparent', color: active ? '#fff' : '#94A3B8', flexShrink: 0 }}>
+                      {nav.icon}
+                    </span>
+                    <span style={{ font: active ? '600 13px/18px Inter, sans-serif' : '400 13px/18px Inter, sans-serif', color: active ? '#0F172A' : '#64748B' }}>{nav.label}</span>
+                  </button>
+                )
+              })}
             </div>
 
-            <div style={{ border: '1px solid #E2E8F0', borderRadius: 12, padding: 20 }}>
+            {/* Right content */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
+            {activeSection === 'other' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 240, gap: 8, color: '#94A3B8', textAlign: 'center' }}>
+                <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" fill="none" strokeWidth="1.5" strokeLinecap="round">
+                  <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+                </svg>
+                <span style={{ font: '400 13px/18px Inter, sans-serif' }}>No other settings yet.</span>
+              </div>
+            ) : (
+              <>
               {!isIVR ? (
                 <>
                   <p style={{ font: '400 13px/20px Inter, sans-serif', color: '#64748B', margin: '0 0 20px' }}>
@@ -1424,6 +1470,8 @@ function QuestionSettingsModal({
                   </div>
                 </>
               )}
+              </>
+            )}
             </div>
           </div>
 
