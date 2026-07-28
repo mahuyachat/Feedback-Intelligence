@@ -1397,29 +1397,6 @@ function CreateSurveyDesign({
                     </div>
                   )}
 
-                  {/* IVR Configuration */}
-                  {d.welcomeMode !== 'none' && (
-                    <div className="border border-[#E2E8F0] rounded-lg p-4 space-y-3">
-                      <p className="text-sm text-[#0F172A]">
-                        <span className="font-medium">IVR Configuration –</span>{' '}
-                        <span className="text-[#64748B]">Upload Audio For Survey Introduction. The customer hears this audio before the first question plays.</span>
-                      </p>
-                      <div className="border-2 border-dashed border-[#CBD5E1] rounded-lg px-4 py-5 flex items-center justify-between gap-4 bg-[#F8FAFC]">
-                        <span className="text-sm text-[#94A3B8]">Upload audio recording of the introduction greeting (.mp3 or .wav)</span>
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] transition-colors flex-shrink-0"
-                        >
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
-                            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-                          </svg>
-                          Browse
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
                   {/* Digital Configuration */}
                   {d.welcomeMode !== 'none' && (
                     <div className="border border-[#E2E8F0] rounded-lg p-4 space-y-3">
