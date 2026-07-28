@@ -1068,35 +1068,41 @@ function ChannelQuestionMode({
           onCancel={handleWizardCancel}
         />
       )}
-      <div style={{ border: '1px solid rgba(0,0,0,0.10)', borderRadius: 10, padding: '14px 16px', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-        <div>
-          <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A', marginBottom: 2 }}>{label}</div>
-          {mode === 'standard' && selected.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <span style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B' }}>
-                {selected.length} question{selected.length !== 1 ? 's' : ''} configured
-              </span>
-              <button onClick={() => setWizardOpen(true)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', font: '500 12px/16px Inter, sans-serif', color: '#126bce', padding: 0 }}>
-                Edit
-              </button>
-            </div>
-          )}
-          {mode === 'standard' && selected.length === 0 && (
-            <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#dc2626', marginTop: 4 }}>No questions configured yet — click Configure to add.</div>
-          )}
-          {mode === 'ai' && (
-            <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', marginTop: 2 }}>Questions adapt to each interaction</div>
-          )}
+      <div>
+        <div className="text-sm font-medium text-[#0F172A] mb-3">
+          Select Question Mode <span className="text-[#dc2626]">*</span>
         </div>
-        <div style={{ display: 'flex', borderRadius: 6, border: '1px solid rgba(0,0,0,0.12)', overflow: 'hidden', flexShrink: 0 }}>
-          {(['ai', 'standard'] as const).map(opt => {
+        <div className="grid grid-cols-2 gap-3">
+          {([
+            { opt: 'ai',       title: 'AI Generated Questions', desc: 'Questions adapt to each interaction. The AI writes the most relevant questions for every customer' },
+            { opt: 'standard', title: 'Static Questions',        desc: 'Every customer answers the same fixed set of questions you build below' },
+          ] as { opt: 'ai' | 'standard'; title: string; desc: string }[]).map(({ opt, title, desc }) => {
             const active = mode === opt
             return (
-              <button key={opt} onClick={() => handleModeClick(opt)}
-                style={{ padding: '7px 16px', border: 'none', cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', background: active ? '#126bce' : 'transparent', color: active ? '#fff' : '#64748B', transition: 'background 0.15s, color 0.15s', borderRight: opt === 'ai' ? '1px solid rgba(0,0,0,0.12)' : 'none', whiteSpace: 'nowrap' }}>
-                {opt === 'ai' ? 'AI Generated' : 'Static Questions'}
-              </button>
+              <label key={opt}
+                className={cn('flex flex-col gap-2 p-3 rounded-lg border cursor-pointer transition-colors', active ? 'border-[#126bce] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]')}
+                onClick={() => handleModeClick(opt)}
+              >
+                <div className="flex items-center gap-2">
+                  <div className={cn('flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center', active ? 'border-[#126bce]' : 'border-[#CBD5E1]')}>
+                    {active && <div className="w-2 h-2 rounded-full bg-[#126bce]"/>}
+                  </div>
+                  <span className="text-sm font-medium text-[#0F172A]">{title}</span>
+                </div>
+                <p className="text-xs text-[#64748B] leading-relaxed pl-6">{desc}</p>
+                {opt === 'standard' && active && selected.length > 0 && (
+                  <div className="flex items-center gap-2 pl-6">
+                    <span className="text-xs text-[#64748B]">{selected.length} question{selected.length !== 1 ? 's' : ''} configured</span>
+                    <button onClick={e => { e.stopPropagation(); setWizardOpen(true) }}
+                      className="text-xs font-medium text-[#126bce] hover:underline bg-transparent border-none cursor-pointer p-0">
+                      Edit
+                    </button>
+                  </div>
+                )}
+                {opt === 'standard' && active && selected.length === 0 && (
+                  <p className="text-xs text-[#dc2626] pl-6">No questions configured yet — click to add.</p>
+                )}
+              </label>
             )
           })}
         </div>
