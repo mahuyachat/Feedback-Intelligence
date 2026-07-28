@@ -1469,15 +1469,16 @@ function CreateSurveyDesign({
               {/* Rating Format — Digital + AI Generated only */}
               {d.channel === 'Digital' && d.questionModeDigital === 'ai' && (
                 <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                  <div className="px-6 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                    <h2 className="text-sm font-semibold text-[#0F172A]">Rating Format</h2>
-                    <p className="text-xs text-[#64748B] mt-0.5">Choose the rating scale and how answer options are displayed.</p>
-                  </div>
                   <div className="px-6 py-5 bg-white space-y-4">
+                    <p className="text-sm text-[#0F172A]">
+                      <span className="font-medium">Digital Configuration –</span>{' '}
+                      <span className="text-[#64748B]">Define how answer options are presented to customers for AI-generated questions.</span>
+                    </p>
+
                     <div>
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center justify-between mb-3">
                         <label className="text-sm font-medium text-[#0F172A]">
-                          Digital Display Style<span className="text-[#dc2626] ml-0.5">*</span>
+                          Display Style <span className="text-[#dc2626]">*</span>
                         </label>
                         <button
                           className="flex items-center gap-1.5 text-xs text-[#126bce] hover:underline"
@@ -1489,15 +1490,27 @@ function CreateSurveyDesign({
                           Preview
                         </button>
                       </div>
-                      <Segmented
-                        options={['Quick Reply', 'List Picker']}
-                        value={d.displayStyle}
-                        onChange={v => set('displayStyle', v)}
-                      />
-                      <div className="mt-2 text-xs text-[#64748B]">
-                        {d.displayStyle === 'Quick Reply'
-                          ? 'Inline tappable bubbles — fastest to answer, best for mobile.'
-                          : 'Rating options as a scrollable list — good for desktop.'}
+                      <div className="grid grid-cols-2 gap-3">
+                        {([
+                          { v: 'Quick Reply', desc: 'Customer taps a button to answer' },
+                          { v: 'List Picker', desc: 'Customer selects from a scrollable list' },
+                        ] as { v: string; desc: string }[]).map(({ v, desc }) => {
+                          const active = d.displayStyle === v
+                          return (
+                            <label key={v}
+                              className={cn('flex flex-col gap-2 p-3 rounded-lg border cursor-pointer transition-colors', active ? 'border-[#126bce] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]')}
+                              onClick={() => set('displayStyle', v)}
+                            >
+                              <div className="flex items-center gap-2">
+                                <div className={cn('flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center', active ? 'border-[#126bce]' : 'border-[#CBD5E1]')}>
+                                  {active && <div className="w-2 h-2 rounded-full bg-[#126bce]"/>}
+                                </div>
+                                <span className="text-sm font-medium text-[#0F172A]">{v}</span>
+                              </div>
+                              <p className="text-xs text-[#64748B] leading-relaxed pl-6">{desc}</p>
+                            </label>
+                          )
+                        })}
                       </div>
                     </div>
 
