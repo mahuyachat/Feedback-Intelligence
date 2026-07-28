@@ -640,9 +640,10 @@ function QuestionWizard({
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
   const [dragOverBank, setDragOverBank] = useState(false)
   const [wizardMode, setWizardMode] = useState<'ai' | 'template'>('ai')
-  const [aiPrompt, setAiPrompt] = useState(AI_DEFAULT_PROMPT)
+  const [aiPrompt, setAiPrompt] = useState('')
   const [aiGenerating, setAiGenerating] = useState(false)
   const [editingItem, setEditingItem] = useState<QuestionItem | null>(null)
+  const [showSamplePrompts, setShowSamplePrompts] = useState(false)
 
   const addAiQuestions = () => {
     setSelected(prev => {
@@ -733,6 +734,37 @@ function QuestionWizard({
         />
       )
     })()}
+    {showSamplePrompts && (
+      <div
+        style={{ position: 'fixed', inset: 0, zIndex: 960, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
+        onClick={e => { if (e.target === e.currentTarget) setShowSamplePrompts(false) }}
+      >
+        <div
+          style={{ background: '#fff', width: '100%', maxWidth: 560, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', overflow: 'hidden' }}
+          onClick={e => e.stopPropagation()}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
+            <h2 style={{ font: '600 17px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>Sample Prompts</h2>
+            <button onClick={() => setShowSamplePrompts(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4, borderRadius: 6 }}>
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+              </svg>
+            </button>
+          </div>
+          <div style={{ padding: 24 }}>
+            <div style={{ border: '1px solid #E2E8F0', borderRadius: 10, padding: '14px 16px', background: '#F8FAFC' }}>
+              <p style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A', margin: '0 0 14px' }}>{AI_DEFAULT_PROMPT}</p>
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  onClick={() => { setAiPrompt(AI_DEFAULT_PROMPT); setShowSamplePrompts(false) }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 16px', borderRadius: 8, border: 'none', background: '#126bce', color: '#fff', font: '500 13px/18px Inter, sans-serif', cursor: 'pointer' }}
+                >Insert into Prompt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
     <div
       style={{ position: 'fixed', inset: 0, zIndex: 800, display: 'flex', alignItems: 'stretch', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
       onClick={e => { if (e.target === e.currentTarget) onCancel() }}
@@ -798,15 +830,23 @@ function QuestionWizard({
               </p>
             </div>
             <div style={{ width: '100%', maxWidth: 560 }}>
-              <textarea
-                rows={3}
-                style={{ width: '100%', font: '400 14px/22px Inter, sans-serif', padding: '12px 14px', border: '1.5px solid #E2E8F0', borderRadius: 10, outline: 'none', resize: 'vertical', color: '#0F172A', background: '#fff' }}
-                placeholder="e.g. I want to measure post-chat satisfaction and understand if the agent resolved the customer's issue…"
-                value={aiPrompt}
-                onChange={e => setAiPrompt(e.target.value)}
-                onFocus={e => (e.target.style.borderColor = '#126bce')}
-                onBlur={e => (e.target.style.borderColor = '#E2E8F0')}
-              />
+              <div style={{ border: '1.5px solid #E2E8F0', borderRadius: 14, background: '#fff', padding: '16px 18px 12px', display: 'flex', flexDirection: 'column' }}>
+                <textarea
+                  rows={7}
+                  maxLength={5000}
+                  style={{ width: '100%', font: '400 14px/22px Inter, sans-serif', border: 'none', outline: 'none', resize: 'none', color: '#0F172A', background: 'transparent', padding: 0 }}
+                  placeholder="(Provide a detailed description of the survey, including its topic and purpose.)"
+                  value={aiPrompt}
+                  onChange={e => setAiPrompt(e.target.value)}
+                />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingTop: 10, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+                  <button
+                    onClick={() => setShowSamplePrompts(true)}
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: '400 13px/18px Inter, sans-serif', color: '#c2410c', textDecoration: 'underline' }}
+                  >Sample Prompts</button>
+                  <span style={{ font: '400 12px/16px Inter, sans-serif', color: '#94A3B8' }}>{aiPrompt.length} / 5000</span>
+                </div>
+              </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
                 <button
                   disabled={!aiPrompt.trim() || aiGenerating}
