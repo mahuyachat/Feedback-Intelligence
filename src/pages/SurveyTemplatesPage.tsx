@@ -637,12 +637,10 @@ function QuestionWizard({
   )
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
   const [dragOverBank, setDragOverBank] = useState(false)
-  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({}
-  )
   const [wizardMode, setWizardMode] = useState<'ai' | 'template'>('ai')
   const [aiPrompt, setAiPrompt] = useState(AI_DEFAULT_PROMPT)
   const [aiGenerating, setAiGenerating] = useState(false)
-  const [editingAiItem, setEditingAiItem] = useState<QuestionItem | null>(null)
+  const [editingItem, setEditingItem] = useState<QuestionItem | null>(null)
 
   const addAiQuestions = () => {
     setSelected(prev => {
@@ -678,39 +676,11 @@ function QuestionWizard({
       menuLabel: '',
       fallbackText: qDef?.fallbackText ?? '',
     }])
-    setExpandedIds(prev => ({ ...prev, [id]: true }))
   }
 
   const removeQuestion = (id: string) => {
     setSelected(prev => prev.filter(q => q.id !== id))
-    setExpandedIds(prev => { const n = { ...prev }; delete n[id]; return n })
   }
-
-  const updateField = (id: string, field: keyof QuestionItem, value: unknown) => {
-    setSelected(prev => prev.map(q => q.id === id ? { ...q, [field]: value } : q))
-  }
-
-  const updateScaleLabel = (id: string, idx: number, value: string) => {
-    if (value.length > 20) return
-    setSelected(prev => prev.map(q => {
-      if (q.id !== id) return q
-      const labels = [...(q.scaleLabels || ['', '', '', '', ''])]
-      labels[idx] = value
-      return { ...q, scaleLabels: labels }
-    }))
-  }
-
-  const updateYesnoLabel = (id: string, idx: number, value: string) => {
-    setSelected(prev => prev.map(q => {
-      if (q.id !== id) return q
-      const labels = [...(q.yesnoLabels || ['Yes', 'No'])]
-      labels[idx] = value
-      return { ...q, yesnoLabels: labels }
-    }))
-  }
-
-  const toggleExpanded = (id: string) =>
-    setExpandedIds(prev => ({ ...prev, [id]: !prev[id] }))
 
   const handleDropOnSelected = (e: React.DragEvent, targetIdx: number) => {
     e.preventDefault(); e.stopPropagation()
@@ -718,9 +688,17 @@ function QuestionWizard({
     if (!src) return
     if (src.type === 'bank') {
       if (atMax) return
-      const newItem: QuestionItem = { id: src.id, scaleLabels: ['', '', '', '', ''], fallbackText: '' }
+      const qDef = QUESTION_BANK.find(x => x.id === src.id)
+      const newItem: QuestionItem = {
+        id: src.id,
+        editedText: qDef?.text ?? '',
+        scaleLabels: qDef?.type === 'nps' ? Array(11).fill('') : ['', '', '', '', ''],
+        yesnoLabels: qDef?.type === 'yesno' ? ['Yes', 'No'] : undefined,
+        displayStyle: 'Quick Reply',
+        menuLabel: '',
+        fallbackText: qDef?.fallbackText ?? '',
+      }
       const next = [...selected]; next.splice(targetIdx, 0, newItem); setSelected(next)
-      setExpandedIds(prev => ({ ...prev, [src.id]: true }))
     } else if (src.type === 'selected') {
       const next = [...selected]
       const [moved] = next.splice(src.index, 1)
@@ -739,16 +717,16 @@ function QuestionWizard({
 
   return createPortal(
     <>
-    {editingAiItem && (() => {
-      const def = findQuestionDef(editingAiItem.id)
+    {editingItem && (() => {
+      const def = findQuestionDef(editingItem.id)
       if (!def) return null
       return (
         <QuestionConfigModal
-          item={editingAiItem}
+          item={editingItem}
           def={def}
-          onClose={() => setEditingAiItem(null)}
+          onClose={() => setEditingItem(null)}
           onSave={updated => {
-            setSelected(prev => prev.map(q => q.id === editingAiItem.id ? { ...q, ...updated } : q))
+            setSelected(prev => prev.map(q => q.id === editingItem.id ? { ...q, ...updated } : q))
           }}
         />
       )
@@ -875,7 +853,7 @@ function QuestionWizard({
                               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
                                 <span style={{ font: '400 14px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || def.text}</span>
                                 <button
-                                  onClick={() => setEditingAiItem(item)}
+                                  onClick={() => setEditingItem(item)}
                                   style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 7, border: '1px solid #E2E8F0', background: '#fff', font: '500 12px/16px Inter, sans-serif', color: '#0F172A', cursor: 'pointer', flexShrink: 0 }}
                                 >
                                   <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -978,185 +956,43 @@ function QuestionWizard({
                 const q = QUESTION_BANK.find(x => x.id === item.id) || AI_GENERATED_DEFS.find(x => x.id === item.id)
                 if (!q) return null
                 const isOver = dragOverIdx === idx
-                const isExpanded = !!expandedIds[item.id]
+                const tm = Q_TYPE_META[q.type] || Q_TYPE_META.text
                 return (
                   <div key={item.id}>
                     {isOver && <div style={{ height: 3, borderRadius: 2, background: '#126bce', margin: '0 0 6px' }}/>}
-                    <div style={{ marginBottom: 8, borderRadius: 8, border: '1px solid rgba(0,0,0,0.10)', background: isExpanded ? '#fff' : '#f8fafc', overflow: 'hidden' }}>
-                      {/* Question row — draggable */}
-                      <div
-                        draggable
-                        onDragStart={() => { dragRef.current = { type: 'selected', id: item.id, index: idx } }}
-                        onDragOver={e => { e.preventDefault(); e.stopPropagation(); setDragOverIdx(idx) }}
-                        onDrop={e => handleDropOnSelected(e, idx)}
-                        style={{ padding: '10px 12px', display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'grab', userSelect: 'none', background: isExpanded ? 'rgba(0,0,0,0.02)' : 'transparent' }}
-                      >
-                        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" style={{ flexShrink: 0, marginTop: 3, color: 'rgba(0,0,0,0.25)' }}>
-                          <circle cx="5" cy="3.5" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="5" cy="12.5" r="1.2"/>
-                          <circle cx="11" cy="3.5" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="11" cy="12.5" r="1.2"/>
-                        </svg>
-                        <span style={{ font: '600 12px/16px Inter, sans-serif', color: '#126bce', marginTop: 2, flexShrink: 0, minWidth: 16 }}>{idx + 1}</span>
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }} onClick={e => e.stopPropagation()}>
-                          <textarea
-                            rows={2}
-                            style={{ font: '400 13px/20px Inter, sans-serif', padding: '5px 8px', resize: 'vertical', cursor: 'text', minHeight: 44, width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
-                            value={item.editedText !== undefined ? item.editedText : q.text}
-                            onChange={e => updateField(item.id, 'editedText', e.target.value)}
-                            onMouseDown={e => e.stopPropagation()}
-                          />
-                          {(() => {
-                            const tm = Q_TYPE_META[q.type] || Q_TYPE_META.text
-                            return <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999, alignSelf: 'flex-start' }}>{tm.label}</span>
-                          })()}
+                    <div
+                      draggable
+                      onDragStart={() => { dragRef.current = { type: 'selected', id: item.id, index: idx } }}
+                      onDragOver={e => { e.preventDefault(); e.stopPropagation(); setDragOverIdx(idx) }}
+                      onDrop={e => handleDropOnSelected(e, idx)}
+                      style={{ marginBottom: 8, borderRadius: 8, border: '1px solid rgba(0,0,0,0.10)', background: '#fff', padding: '10px 12px', display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'grab', userSelect: 'none' }}
+                    >
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" style={{ flexShrink: 0, marginTop: 3, color: 'rgba(0,0,0,0.25)' }}>
+                        <circle cx="5" cy="3.5" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="5" cy="12.5" r="1.2"/>
+                        <circle cx="11" cy="3.5" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="11" cy="12.5" r="1.2"/>
+                      </svg>
+                      <span style={{ font: '600 12px/16px Inter, sans-serif', color: '#126bce', marginTop: 2, flexShrink: 0, minWidth: 16 }}>{idx + 1}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                          <span style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || q.text}</span>
+                          <button
+                            onClick={() => setEditingItem(item)}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 7, border: '1px solid #E2E8F0', background: '#fff', font: '500 12px/16px Inter, sans-serif', color: '#0F172A', cursor: 'pointer', flexShrink: 0 }}
+                          >
+                            <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                            </svg>
+                            Edit
+                          </button>
                         </div>
-                        <button onClick={() => toggleExpanded(item.id)}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: isExpanded ? '#126bce' : '#64748B', padding: '2px 4px', flexShrink: 0, borderRadius: 4, lineHeight: 1, display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                            <circle cx="8" cy="8" r="6"/><line x1="8" y1="5" x2="8" y2="8.5"/><circle cx="8" cy="11" r=".6" fill="currentColor"/>
-                          </svg>
-                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-                            style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>
-                            <polyline points="4 6 8 10 12 6"/>
-                          </svg>
-                        </button>
-                        <button onClick={() => removeQuestion(item.id)}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 2, flexShrink: 0, borderRadius: 4, lineHeight: 1 }}>
-                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                            <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
-                          </svg>
-                        </button>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+                          <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999 }}>{tm.label}</span>
+                          <button
+                            onClick={() => removeQuestion(item.id)}
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', font: '400 12px/16px Inter, sans-serif', color: '#64748B' }}
+                          >Remove</button>
+                        </div>
                       </div>
-
-                      {/* Expandable config */}
-                      {isExpanded && (
-                        <div style={{ padding: '12px 14px 14px', borderTop: '1px solid rgba(0,0,0,0.07)', background: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                          {/* Display Style — scale or select */}
-                          {(q.type === 'scale' || q.type === 'select') && (
-                            <div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-                                <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Display Style</span>
-                              </div>
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                                {['Quick Reply', 'List Picker'].map(style => {
-                                  const active = (item.displayStyle || 'Quick Reply') === style
-                                  return (
-                                    <label key={style} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                                      <div
-                                        style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${active ? '#126bce' : '#CBD5E1'}`, background: active ? '#126bce' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.15s' }}
-                                        onClick={() => updateField(item.id, 'displayStyle', style)}
-                                      >
-                                        {active && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }}/>}
-                                      </div>
-                                      <span style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A' }} onClick={() => updateField(item.id, 'displayStyle', style)}>{style}</span>
-                                    </label>
-                                  )
-                                })}
-                              </div>
-                              {(item.displayStyle || 'Quick Reply') === 'List Picker' && (
-                                <div style={{ marginTop: 10 }}>
-                                  <div style={{ font: '500 13px/20px Inter, sans-serif', color: '#0F172A', marginBottom: 6 }}>Menu Label</div>
-                                  <input
-                                    style={{ font: '400 13px/20px Inter, sans-serif', padding: '6px 10px', width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
-                                    placeholder="Select"
-                                    value={item.menuLabel || ''}
-                                    onChange={e => updateField(item.id, 'menuLabel', e.target.value)}
-                                  />
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          {/* Scale labels */}
-                          {(q.type === 'scale' || q.type === 'nps') && (() => {
-                            const points = q.type === 'nps' ? [0,1,2,3,4,5,6,7,8,9,10] : [1,2,3,4,5]
-                            const lastIdx = points.length - 1
-                            const cols = q.type === 'nps' ? 'repeat(11, 1fr)' : 'repeat(5, 1fr)'
-                            return (
-                              <div>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                                  <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scale Labels</span>
-                                  <span style={{ font: '400 11px/16px Inter, sans-serif', color: '#64748B' }}>Max 20 characters each</span>
-                                </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 8 }}>
-                                  {points.map((point, idx) => {
-                                    const val = (item.scaleLabels || [])[idx] || ''
-                                    const isLow = idx === 0, isHigh = idx === lastIdx
-                                    return (
-                                      <div key={point}>
-                                        <div style={{ font: '500 11px/16px Inter, sans-serif', color: isLow ? '#ef4444' : isHigh ? '#22c55e' : '#64748B', marginBottom: 4, textAlign: 'center' }}>{point}</div>
-                                        <input
-                                          maxLength={20}
-                                          style={{ font: '400 12px/18px Inter, sans-serif', padding: '6px 8px', textAlign: 'center', width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
-                                          placeholder={isLow ? 'e.g. Very Bad' : isHigh ? 'e.g. Excellent' : ''}
-                                          value={val}
-                                          onChange={e => updateScaleLabel(item.id, idx, e.target.value)}
-                                        />
-                                        <div style={{ font: '400 10px/14px Inter, sans-serif', color: val.length >= 18 ? '#f97316' : '#94A3B8', textAlign: 'right', marginTop: 2 }}>{val.length}/20</div>
-                                      </div>
-                                    )
-                                  })}
-                                </div>
-                              </div>
-                            )
-                          })()}
-
-                          {/* Options — select type */}
-                          {q.type === 'select' && q.options && (
-                            <div>
-                              <div style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Answer Options</div>
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                                {q.options.map((opt, i) => (
-                                  <span key={i} style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A', background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 6, padding: '4px 12px' }}>{opt}</span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Yes/No editable labels */}
-                          {q.type === 'yesno' && (
-                            <div>
-                              <div style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Answer Options</div>
-                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                                {['Yes', 'No'].map((defaultLabel, idx) => {
-                                  const val = (item.yesnoLabels || ['Yes', 'No'])[idx]
-                                  return (
-                                    <div key={idx}>
-                                      <div style={{ font: '500 11px/14px Inter, sans-serif', color: '#64748B', marginBottom: 4 }}>Option {idx + 1}</div>
-                                      <input
-                                        style={{ font: '400 13px/20px Inter, sans-serif', padding: '6px 10px', width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
-                                        value={val}
-                                        placeholder={defaultLabel}
-                                        onChange={e => updateYesnoLabel(item.id, idx, e.target.value)}
-                                      />
-                                    </div>
-                                  )
-                                })}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Fallback text */}
-                          {q.type !== 'text' && (
-                            <div>
-                              <div style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>Fallback Text</div>
-                              <div style={{ font: '400 11px/16px Inter, sans-serif', color: '#64748B', marginBottom: 6 }}>Plain-text alternative when the rich or interactive message cannot be rendered.</div>
-                              <textarea
-                                rows={2}
-                                style={{ font: '400 13px/20px Inter, sans-serif', padding: '8px 10px', resize: 'vertical', width: '100%', border: '1px solid #E2E8F0', borderRadius: 6, outline: 'none' }}
-                                placeholder={
-                                  q.type === 'yesno'
-                                    ? `e.g. "${q.text} Please reply by typing 1 for ${(item.yesnoLabels || ['Yes', 'No'])[0]} or 2 for ${(item.yesnoLabels || ['Yes', 'No'])[1]}"`
-                                    : q.type === 'nps'
-                                    ? `e.g. "${q.text} Please answer on a 0-10 scale where 10 is Extremely Likely."`
-                                    : `e.g. "${q.text} Please answer on a 1–5 scale where 5 is the best."`
-                                }
-                                value={item.fallbackText}
-                                onChange={e => updateField(item.id, 'fallbackText', e.target.value)}
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
                     </div>
                   </div>
                 )
@@ -1172,7 +1008,7 @@ function QuestionWizard({
           <span style={{ font: '400 13px/18px Inter, sans-serif', color: '#64748B' }}>
             {selected.length === 0
               ? 'No questions selected yet.'
-              : `${selected.length} question${selected.length !== 1 ? 's' : ''} selected — expand each to configure scale labels and fallback text.`}
+              : `${selected.length} question${selected.length !== 1 ? 's' : ''} selected — click Edit on a question to configure its answer format.`}
           </span>
           <div style={{ display: 'flex', gap: 10 }}>
             <button
