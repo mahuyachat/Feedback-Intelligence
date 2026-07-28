@@ -1435,15 +1435,6 @@ function ChannelQuestionMode({
                   <span className="text-sm font-medium text-[#0F172A]">{title}</span>
                 </div>
                 <p className="text-xs text-[#64748B] leading-relaxed pl-6">{desc}</p>
-                {opt === 'standard' && active && selected.length > 0 && (
-                  <div className="flex items-center gap-2 pl-6">
-                    <span className="text-xs text-[#64748B]">{selected.length} question{selected.length !== 1 ? 's' : ''} configured</span>
-                    <button onClick={e => { e.stopPropagation(); setWizardOpen(true) }}
-                      className="text-xs font-medium text-[#126bce] hover:underline bg-transparent border-none cursor-pointer p-0">
-                      Edit
-                    </button>
-                  </div>
-                )}
                 {opt === 'standard' && active && selected.length === 0 && (
                   <p className="text-xs text-[#dc2626] pl-6">No questions configured yet — click to add.</p>
                 )}
