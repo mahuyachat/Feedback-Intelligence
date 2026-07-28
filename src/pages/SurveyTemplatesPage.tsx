@@ -643,6 +643,7 @@ function QuestionWizard({
   const [aiPrompt, setAiPrompt] = useState('')
   const [aiGenerating, setAiGenerating] = useState(false)
   const [editingItem, setEditingItem] = useState<QuestionItem | null>(null)
+  const [editingSettingsItem, setEditingSettingsItem] = useState<QuestionItem | null>(null)
   const [showSamplePrompts, setShowSamplePrompts] = useState(false)
 
   const addAiQuestions = () => {
@@ -730,6 +731,21 @@ function QuestionWizard({
           onClose={() => setEditingItem(null)}
           onSave={updated => {
             setSelected(prev => prev.map(q => q.id === editingItem.id ? { ...q, ...updated } : q))
+          }}
+        />
+      )
+    })()}
+    {editingSettingsItem && (() => {
+      const def = findQuestionDef(editingSettingsItem.id)
+      if (!def) return null
+      return (
+        <QuestionSettingsModal
+          item={editingSettingsItem}
+          def={def}
+          channelLabel={channelLabel}
+          onClose={() => setEditingSettingsItem(null)}
+          onSave={updated => {
+            setSelected(prev => prev.map(q => q.id === editingSettingsItem.id ? { ...q, ...updated } : q))
           }}
         />
       )
@@ -895,7 +911,7 @@ function QuestionWizard({
                               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
                                 <span style={{ font: '400 14px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || def.text}</span>
                                 <button
-                                  onClick={() => {}}
+                                  onClick={() => setEditingSettingsItem(item)}
                                   title="Settings"
                                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 6, border: 'none', background: 'transparent', color: '#64748B', cursor: 'pointer', flexShrink: 0 }}
                                 >
@@ -1041,7 +1057,7 @@ function QuestionWizard({
                         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
                           <span style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || q.text}</span>
                           <button
-                            onClick={() => {}}
+                            onClick={() => setEditingSettingsItem(item)}
                             title="Settings"
                             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 6, border: 'none', background: 'transparent', color: '#64748B', cursor: 'pointer', flexShrink: 0 }}
                           >
@@ -1268,6 +1284,220 @@ function QuestionConfigModal({
   )
 }
 
+function QuestionSettingsModal({
+  item,
+  def,
+  channelLabel,
+  onSave,
+  onClose,
+}: {
+  item: QuestionItem
+  def: QuestionDef
+  channelLabel: string
+  onSave: (updated: Partial<QuestionItem>) => void
+  onClose: () => void
+}) {
+  const isIVR = channelLabel === 'IVR'
+  const [displayStyle, setDisplayStyle] = useState(item.displayStyle || 'Quick Reply')
+  const [menuLabel, setMenuLabel] = useState(item.menuLabel || '')
+  const [fallbackText, setFallbackText] = useState(item.fallbackText || '')
+  const [showPreview, setShowPreview] = useState(false)
+
+  const questionText = item.editedText || def.text
+
+  const handleSave = () => {
+    onSave({ displayStyle, menuLabel, fallbackText })
+    onClose()
+  }
+
+  return createPortal(
+    <>
+      <div
+        style={{ position: 'fixed', inset: 0, zIndex: 950, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
+        onClick={e => { if (e.target === e.currentTarget) onClose() }}
+      >
+        <div
+          style={{ background: '#fff', width: '100%', maxWidth: 640, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+          onClick={e => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
+            <h2 style={{ font: '600 17px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>Question Settings</h2>
+            <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4, borderRadius: 6 }}>
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+              </svg>
+            </button>
+          </div>
+
+          {/* Body */}
+          <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
+            <div style={{ background: '#EFF6FF', borderRadius: 10, padding: '14px 18px', marginBottom: 16 }}>
+              <span style={{ font: '600 15px/20px Inter, sans-serif', color: '#0F172A' }}>Channel Specific Configuration</span>
+            </div>
+
+            <div style={{ border: '1px solid #E2E8F0', borderRadius: 12, padding: 20 }}>
+              {!isIVR ? (
+                <>
+                  <p style={{ font: '400 13px/20px Inter, sans-serif', color: '#64748B', margin: '0 0 20px' }}>
+                    <span style={{ font: '600 13px/20px Inter, sans-serif', color: '#0F172A' }}>Digital Configuration –</span> Define display style &amp; fallback text for digital survey
+                  </p>
+
+                  <div style={{ marginBottom: 20 }}>
+                    <div style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A', marginBottom: 10 }}>
+                      Display Style <span style={{ color: '#dc2626' }}>*</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, flex: 1 }}>
+                        {([
+                          { v: 'Quick Reply', desc: 'Customer taps a button to answer' },
+                          { v: 'List Picker', desc: 'Customer selects from a scrollable list' },
+                        ] as { v: string; desc: string }[]).map(({ v, desc }) => {
+                          const active = displayStyle === v
+                          return (
+                            <label key={v}
+                              style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 10, border: `1.5px solid ${active ? '#126bce' : '#E2E8F0'}`, background: active ? '#EFF6FF' : '#fff', cursor: 'pointer' }}
+                              onClick={() => setDisplayStyle(v)}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <div style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${active ? '#126bce' : '#CBD5E1'}`, background: active ? '#126bce' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                  {active && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }}/>}
+                                </div>
+                                <span style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>{v}</span>
+                              </div>
+                              <p style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', margin: 0, paddingLeft: 24 }}>{desc}</p>
+                            </label>
+                          )
+                        })}
+                      </div>
+                      <button
+                        onClick={() => setShowPreview(true)}
+                        style={{ background: 'none', border: 'none', padding: 0, marginTop: 14, whiteSpace: 'nowrap', color: '#64748B', cursor: 'pointer', font: '400 13px/18px Inter, sans-serif' }}
+                      >Preview of how style would look</button>
+                    </div>
+                    {displayStyle === 'List Picker' && (
+                      <div style={{ marginTop: 12 }}>
+                        <div style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A', marginBottom: 6 }}>Menu Label</div>
+                        <input
+                          style={{ font: '400 13px/20px Inter, sans-serif', padding: '8px 10px', width: '100%', border: '1px solid #E2E8F0', borderRadius: 8, outline: 'none' }}
+                          placeholder="Select"
+                          value={menuLabel}
+                          onChange={e => setMenuLabel(e.target.value)}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <span style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>Fallback Text</span>
+                      <span style={{ font: '400 12px/16px Inter, sans-serif', color: fallbackText.length > 900 ? '#f97316' : '#94A3B8' }}>{fallbackText.length}/1000</span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      maxLength={1000}
+                      value={fallbackText}
+                      onChange={e => setFallbackText(e.target.value)}
+                      style={{ width: '100%', font: '400 14px/20px Inter, sans-serif', padding: '12px 14px', border: '1px solid #E2E8F0', borderRadius: 10, outline: 'none', resize: 'vertical', color: '#0F172A' }}
+                    />
+                    <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', marginTop: 6 }}>Fallback text shown when buttons can't render on the channel.</div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p style={{ font: '400 13px/20px Inter, sans-serif', color: '#64748B', margin: '0 0 20px' }}>
+                    <span style={{ font: '600 13px/20px Inter, sans-serif', color: '#0F172A' }}>IVR Configuration –</span> Define fallback text for IVR survey
+                  </p>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <span style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>Fallback Text</span>
+                      <span style={{ font: '400 12px/16px Inter, sans-serif', color: fallbackText.length > 900 ? '#f97316' : '#94A3B8' }}>{fallbackText.length}/1000</span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      maxLength={1000}
+                      value={fallbackText}
+                      onChange={e => setFallbackText(e.target.value)}
+                      style={{ width: '100%', font: '400 14px/20px Inter, sans-serif', padding: '12px 14px', border: '1px solid #E2E8F0', borderRadius: 10, outline: 'none', resize: 'vertical', color: '#0F172A' }}
+                    />
+                    <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', marginTop: 6 }}>Fallback text played when this question can't be delivered as configured.</div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '16px 24px', borderTop: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
+            <button onClick={onClose} style={{ padding: '8px 18px', border: '1px solid #E2E8F0', background: '#fff', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>Cancel</button>
+            <button onClick={handleSave} style={{ padding: '8px 18px', background: '#126bce', border: 'none', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#fff' }}>Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+      {showPreview && (
+        <div
+          style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.40)' }}
+          onClick={() => setShowPreview(false)}
+        >
+          <div
+            style={{ background: '#fff', borderRadius: 16, padding: '28px 28px 24px', width: 380, boxShadow: '0px 12px 24px rgba(0,0,0,0.12)' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+              <div>
+                <div style={{ font: '600 15px/20px Inter, sans-serif', color: '#0F172A' }}>
+                  {displayStyle === 'Quick Reply' ? 'Quick Reply' : 'List Picker'} Preview
+                </div>
+                <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', marginTop: 2 }}>How customers will see this question</div>
+              </div>
+              <button onClick={() => setShowPreview(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4 }}>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                  <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+                </svg>
+              </button>
+            </div>
+            <div style={{ background: '#f5f7f9', borderRadius: 12, padding: '16px 14px', border: '1px solid rgba(0,0,0,0.08)' }}>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+                <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#126bce', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="white"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="white"/></svg>
+                </div>
+                <div style={{ background: '#fff', borderRadius: '4px 12px 12px 12px', padding: '10px 12px', font: '400 13px/18px Inter, sans-serif', color: '#0F172A', boxShadow: '0 1px 2px rgba(0,0,0,0.06)', maxWidth: 260 }}>
+                  {questionText}
+                </div>
+              </div>
+              {displayStyle === 'Quick Reply' ? (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingLeft: 36 }}>
+                  {(def.type === 'nps' ? Array.from({ length: 11 }, (_, i) => String(i)) : def.type === 'yesno' ? ['Yes', 'No'] : ['1', '2', '3', '4', '5']).map(n => (
+                    <div key={n} style={{ background: '#fff', border: '1px solid #126bce', borderRadius: 20, padding: '6px 14px', font: '500 13px/18px Inter, sans-serif', color: '#126bce', cursor: 'pointer' }}>{n}</div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ paddingLeft: 36 }}>
+                  <div style={{ background: '#fff', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.08)' }}>
+                    {menuLabel && (
+                      <div style={{ padding: '8px 14px', font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(0,0,0,0.06)', background: '#f5f7f9' }}>
+                        {menuLabel}
+                      </div>
+                    )}
+                    {(def.type === 'nps' ? Array.from({ length: 11 }, (_, i) => String(i)) : def.type === 'yesno' ? ['Yes', 'No'] : ['1 — Poor', '2 — Fair', '3 — Good', '4 — Very Good', '5 — Excellent']).map((r, i, arr) => (
+                      <div key={r} style={{ padding: '10px 14px', font: '400 13px/18px Inter, sans-serif', color: '#0F172A', borderBottom: i < arr.length - 1 ? '1px solid rgba(0,0,0,0.06)' : 'none', cursor: 'pointer' }}>{r}</div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div style={{ marginTop: 16, font: '400 12px/16px Inter, sans-serif', color: '#64748B', textAlign: 'center' }}>
+              Click outside or press × to close
+            </div>
+          </div>
+        </div>
+      )}
+    </>,
+    document.body
+  )
+}
+
 // ── ChannelQuestionMode ────────────────────────────────────────────────────────
 
 function ChannelQuestionMode({
@@ -1285,6 +1515,7 @@ function ChannelQuestionMode({
 }) {
   const [wizardOpen, setWizardOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<QuestionItem | null>(null)
+  const [editingSettingsItem, setEditingSettingsItem] = useState<QuestionItem | null>(null)
 
   const handleModeClick = (opt: 'ai' | 'standard') => {
     if (opt === 'standard') setWizardOpen(true)
@@ -1322,6 +1553,21 @@ function ChannelQuestionMode({
             onClose={() => setEditingItem(null)}
             onSave={updated => {
               onSelectedChange(selected.map(q => q.id === editingItem.id ? { ...q, ...updated } : q))
+            }}
+          />
+        )
+      })()}
+      {editingSettingsItem && (() => {
+        const def = findQuestionDef(editingSettingsItem.id)
+        if (!def) return null
+        return (
+          <QuestionSettingsModal
+            item={editingSettingsItem}
+            def={def}
+            channelLabel={label}
+            onClose={() => setEditingSettingsItem(null)}
+            onSave={updated => {
+              onSelectedChange(selected.map(q => q.id === editingSettingsItem.id ? { ...q, ...updated } : q))
             }}
           />
         )
@@ -1372,7 +1618,7 @@ function ChannelQuestionMode({
                     <div className="flex items-start justify-between gap-2.5">
                       <span className="text-sm text-[#0F172A]">{item.editedText || def.text}</span>
                       <button
-                        onClick={() => {}}
+                        onClick={() => setEditingSettingsItem(item)}
                         title="Settings"
                         className="flex items-center justify-center w-[26px] h-[26px] rounded-md text-[#64748B] hover:bg-[#F1F5F9] transition-colors flex-shrink-0"
                       >
