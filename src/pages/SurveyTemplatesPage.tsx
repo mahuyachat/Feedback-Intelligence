@@ -125,7 +125,7 @@ const DEFAULT_DESIGN: SurveyDesign = {
 }
 
 const QUESTION_BANK: QuestionDef[] = [
-  { id: 'q1',  text: 'How do you rate your overall chat experience with us today?',                                                          type: 'scale' },
+  { id: 'q1',  text: 'How do you rate your overall chat experience with us today?',                                                          type: 'scale', fallbackText: 'How do you rate your overall chat experience with us today? Please answer on a 1-5 scale where 5 is excellent.' },
   { id: 'q2',  text: 'How satisfied were you with the level of effort required to resolve your question or issue?',                         type: 'scale' },
   { id: 'q3',  text: 'Did we fully resolve the reason(s) you got in touch with us?',                                                        type: 'yesno' },
   { id: 'q4',  text: 'What do you think about the speed of the responses you received?',                                                    type: 'text' },
