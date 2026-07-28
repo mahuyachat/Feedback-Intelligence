@@ -630,7 +630,12 @@ function QuestionWizard({
   )
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
   const [dragOverBank, setDragOverBank] = useState(false)
-  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({}
+  )
+  const [wizardMode, setWizardMode] = useState<'ai' | 'template'>('ai')
+  const [aiPrompt, setAiPrompt] = useState('')
+  const [aiGenerating, setAiGenerating] = useState(false)
+  const [aiGenerated, setAiGenerated] = useState(false)
 
   const selectedIds = selected.map(q => q.id)
   const available = QUESTION_BANK.filter(q => !selectedIds.includes(q.id))
@@ -720,16 +725,37 @@ function QuestionWizard({
       >
         {/* Header */}
         <div style={{ padding: '20px 28px 16px', borderBottom: '1px solid rgba(0,0,0,0.08)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexShrink: 0 }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#126bce" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
               <h2 style={{ font: '600 16px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>Configure Questions — {channelLabel}</h2>
             </div>
-            <p style={{ font: '400 13px/18px Inter, sans-serif', color: '#64748B', margin: 0 }}>
-              Select up to {MAX} questions. For each, define the scale anchors (1 = lowest, 5 = highest) and a fallback text for voice/IVR delivery.
-            </p>
+            {/* Mode toggle */}
+            <div style={{ display: 'inline-flex', gap: 8 }}>
+              <button
+                onClick={() => setWizardMode('ai')}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 16px', borderRadius: 999, border: wizardMode === 'ai' ? '1.5px solid #E2E8F0' : '1.5px solid #E2E8F0', background: wizardMode === 'ai' ? '#fff' : 'transparent', font: '500 13px/18px Inter, sans-serif', color: '#0F172A', cursor: 'pointer', boxShadow: wizardMode === 'ai' ? '0 1px 4px rgba(0,0,0,0.10)' : 'none', transition: 'all 0.15s' }}
+              >
+                {/* flame icon */}
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
+                  <path d="M10 2C10 2 7 6 7 9c0 1.657 1.343 3 3 3s3-1.343 3-3c0-1-.5-2-1-2.5 0 0 .5 3-1.5 3S8 7.5 8 6c0-1.5 2-4 2-4z" fill="#f97316"/>
+                  <path d="M10 14c-2.761 0-5 2-5 4h10c0-2-2.239-4-5-4z" fill="#fb923c" opacity=".4"/>
+                </svg>
+                Create with AI
+              </button>
+              <button
+                onClick={() => setWizardMode('template')}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 16px', borderRadius: 999, border: wizardMode === 'template' ? '1.5px solid #E2E8F0' : '1.5px solid #E2E8F0', background: wizardMode === 'template' ? '#fff' : 'transparent', font: '500 13px/18px Inter, sans-serif', color: '#0F172A', cursor: 'pointer', boxShadow: wizardMode === 'template' ? '0 1px 4px rgba(0,0,0,0.10)' : 'none', transition: 'all 0.15s' }}
+              >
+                {/* template icon */}
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="#64748B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="14" height="14" rx="2"/><line x1="3" y1="7" x2="17" y2="7"/><line x1="7" y1="7" x2="7" y2="17"/>
+                </svg>
+                Questions from Template
+              </button>
+            </div>
           </div>
           <button onClick={onCancel} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4, flexShrink: 0, borderRadius: 6 }}>
             <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -739,6 +765,67 @@ function QuestionWizard({
         </div>
 
         {/* Body */}
+        {wizardMode === 'ai' && (
+          <div style={{ flex: 1, overflowY: 'auto', padding: '32px 28px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, minHeight: 320 }}>
+            <div style={{ textAlign: 'center', maxWidth: 520 }}>
+              <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg,#fff7ed,#ffedd5)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', border: '1px solid #fed7aa' }}>
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+                  <path d="M12 2C12 2 8.5 7 8.5 11c0 1.933 1.567 3.5 3.5 3.5S15.5 12.933 15.5 11c0-1.2-.6-2.4-1.2-3C14.3 8 14.8 11 12.5 11S9.5 9.5 9.5 8c0-2 2.5-6 2.5-6z" fill="#f97316"/>
+                  <path d="M12 17c-3.314 0-6 1.5-6 4h12c0-2.5-2.686-4-6-4z" fill="#fb923c" opacity=".35"/>
+                </svg>
+              </div>
+              <h3 style={{ font: '600 16px/22px Inter, sans-serif', color: '#0F172A', margin: '0 0 8px' }}>Generate questions with AI</h3>
+              <p style={{ font: '400 13px/20px Inter, sans-serif', color: '#64748B', margin: '0 0 24px' }}>
+                Describe your survey goal and the AI will suggest the most relevant questions for your customers.
+              </p>
+            </div>
+            <div style={{ width: '100%', maxWidth: 560 }}>
+              <textarea
+                rows={3}
+                style={{ width: '100%', font: '400 14px/22px Inter, sans-serif', padding: '12px 14px', border: '1.5px solid #E2E8F0', borderRadius: 10, outline: 'none', resize: 'vertical', color: '#0F172A', background: '#fff' }}
+                placeholder="e.g. I want to measure post-chat satisfaction and understand if the agent resolved the customer's issue…"
+                value={aiPrompt}
+                onChange={e => setAiPrompt(e.target.value)}
+                onFocus={e => (e.target.style.borderColor = '#126bce')}
+                onBlur={e => (e.target.style.borderColor = '#E2E8F0')}
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+                <button
+                  disabled={!aiPrompt.trim() || aiGenerating}
+                  onClick={() => {
+                    setAiGenerating(true)
+                    setTimeout(() => { setAiGenerating(false); setAiGenerated(true) }, 1800)
+                  }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '9px 20px', borderRadius: 8, border: 'none', background: aiPrompt.trim() ? '#126bce' : '#E2E8F0', color: aiPrompt.trim() ? '#fff' : '#94A3B8', font: '500 13px/18px Inter, sans-serif', cursor: aiPrompt.trim() ? 'pointer' : 'not-allowed', transition: 'background 0.15s' }}
+                >
+                  {aiGenerating ? (
+                    <>
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }}>
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                      </svg>
+                      Generating…
+                    </>
+                  ) : (
+                    <>
+                      <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
+                        <path d="M10 2C10 2 7.5 6 7.5 9c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5c0-.8-.4-1.6-.8-2 0 0 .3 2-1.2 2S8 7.5 8 6c0-1.5 2-4 2-4z" fill="currentColor"/>
+                      </svg>
+                      Generate Questions
+                    </>
+                  )}
+                </button>
+              </div>
+              {aiGenerated && (
+                <div style={{ marginTop: 16, padding: '14px 16px', borderRadius: 10, background: '#f0fdf4', border: '1px solid #bbf7d0', font: '400 13px/20px Inter, sans-serif', color: '#166534' }}>
+                  ✓ Questions generated. Switch to <button onClick={() => setWizardMode('template')} style={{ background: 'none', border: 'none', cursor: 'pointer', font: '500 13px/20px Inter, sans-serif', color: '#126bce', padding: 0, textDecoration: 'underline' }}>Questions from Template</button> to review and configure them.
+                </div>
+              )}
+            </div>
+            <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
+          </div>
+        )}
+
+        {wizardMode === 'template' && (
         <div style={{ flex: 1, overflowY: 'auto', padding: '20px 28px', display: 'grid', gridTemplateColumns: '2fr 3fr', gap: 24 }}>
 
           {/* Left: Question Bank */}
@@ -999,6 +1086,7 @@ function QuestionWizard({
             {atMax && <div style={{ marginTop: 8, font: '400 12px/16px Inter, sans-serif', color: '#dc2626' }}>Maximum of {MAX} questions reached.</div>}
           </div>
         </div>
+        )}
 
         {/* Footer */}
         <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(0,0,0,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, background: '#fff' }}>
