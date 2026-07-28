@@ -1342,77 +1342,116 @@ function CreateSurveyDesign({
           return (
             <div className="max-w-2xl space-y-6">
 
-              {/* Welcome Message card */}
+              {/* Survey Introduction card */}
               <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                <div className="px-6 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                  <h2 className="text-sm font-semibold text-[#0F172A]">Welcome Message</h2>
-                  <p className="text-xs text-[#64748B] mt-0.5">Optionally introduce the survey before the first question.</p>
-                </div>
-                <div className="px-6 py-5 bg-white space-y-4">
+                <div className="px-6 py-5 bg-white space-y-5">
+
+                  {/* Mode selection — 3 horizontal cards */}
                   <div>
-                    <label className="block text-sm font-medium text-[#0F172A] mb-2">
-                      Message Mode<span className="text-[#dc2626] ml-0.5">*</span>
-                    </label>
-                    <div className="space-y-2">
-                      {(d.channel === 'IVR' ? [
-                        { v: 'with-optout',    label: 'Invitation with Opt Out',    desc: 'After hearing the message, the customer can press 1 to decline.' },
-                        { v: 'without-optout', label: 'Invitation without Opt Out', desc: 'The customer hears the message, then goes to the survey.' },
-                        { v: 'none',           label: 'None',                       desc: 'Survey starts immediately with no introduction.' },
-                      ] : [
-                        { v: 'with-optout',    label: 'Invitation with Opt Out',    desc: 'Customer can read the invitation & choose to decline it.' },
-                        { v: 'without-optout', label: 'Invitation without Opt Out', desc: 'Customer sees the invitation & start button only.' },
-                        { v: 'none',           label: 'None',                       desc: 'Survey starts immediately with no introduction.' },
-                      ] as { v: 'with-optout' | 'without-optout' | 'none'; label: string; desc: string }[]).map(opt => (
-                        <label key={opt.v}
-                          className={cn('flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors', d.welcomeMode === opt.v ? 'border-[#126bce] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]')}>
-                          <input type="radio" name="welcomeMode" value={opt.v} checked={d.welcomeMode === opt.v}
-                            onChange={() => set('welcomeMode', opt.v as 'with-optout' | 'without-optout' | 'none')} className="sr-only"/>
-                          <div className={cn('flex-shrink-0 mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center', d.welcomeMode === opt.v ? 'border-[#126bce]' : 'border-[#CBD5E1]')}>
-                            {d.welcomeMode === opt.v && <div className="w-2 h-2 rounded-full bg-[#126bce]"/>}
-                          </div>
-                          <div>
-                            <div className="text-sm font-medium text-[#0F172A]">{opt.label}</div>
-                            <div className="text-xs text-[#64748B] mt-0.5">{opt.desc}</div>
-                          </div>
-                        </label>
-                      ))}
+                    <div className="text-sm font-medium text-[#0F172A] mb-3">
+                      Select Survey Introduction Mode <span className="text-[#dc2626]">*</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                      {([
+                        { v: 'with-optout',    label: 'Invitation with Opt Out',    desc: 'The customer sees your invitation message & can choose to start the survey or decline it.' },
+                        { v: 'without-optout', label: 'Invitation without Opt Out', desc: 'The customer sees your invitation message but cannot skip it. They must tap Start to proceed.' },
+                        { v: 'none',           label: 'None',                       desc: 'The survey starts immediately with the first question. No greeting is shown.' },
+                      ] as { v: 'with-optout' | 'without-optout' | 'none'; label: string; desc: string }[]).map(opt => {
+                        const active = d.welcomeMode === opt.v
+                        return (
+                          <label key={opt.v}
+                            className={cn('flex flex-col gap-2 p-3 rounded-lg border cursor-pointer transition-colors', active ? 'border-[#126bce] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]')}>
+                            <input type="radio" name="welcomeMode" value={opt.v} checked={active}
+                              onChange={() => set('welcomeMode', opt.v)} className="sr-only"/>
+                            <div className="flex items-center gap-2">
+                              <div className={cn('flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center', active ? 'border-[#126bce]' : 'border-[#CBD5E1]')}>
+                                {active && <div className="w-2 h-2 rounded-full bg-[#126bce]"/>}
+                              </div>
+                              <span className="text-sm font-medium text-[#0F172A]">{opt.label}</span>
+                            </div>
+                            <p className="text-xs text-[#64748B] leading-relaxed pl-6">{opt.desc}</p>
+                          </label>
+                        )
+                      })}
                     </div>
                   </div>
 
+                  {/* Introduction message */}
                   {d.welcomeMode !== 'none' && (
-                    <div>
-                      <label className="block text-sm font-medium text-[#0F172A] mb-2">Invitation Text</label>
-                      <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-4">
-                        <div className="flex justify-end mb-2">
-                          <span className={cn('text-xs', (d.welcomeMessage || '').length > 220 ? 'text-[#f97316]' : 'text-[#94A3B8]')}>
-                            {(d.welcomeMessage || '').length}/240
-                          </span>
+                    <div className="border border-[#E2E8F0] rounded-lg p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-[#0F172A]">Introduction Message</span>
+                        <span className={cn('text-xs', (d.welcomeMessage || '').length > 220 ? 'text-[#f97316]' : 'text-[#94A3B8]')}>
+                          {(d.welcomeMessage || '').length}/240
+                        </span>
+                      </div>
+                      <textarea
+                        className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce] resize-y min-h-[72px]"
+                        rows={3}
+                        maxLength={240}
+                        placeholder={`"{{First Name}}", we'd love to hear about your experience today. Just two minutes of your time.`}
+                        value={d.welcomeMessage}
+                        onChange={e => set('welcomeMessage', e.target.value)}
+                      />
+                      <p className="text-xs text-[#64748B]">This is the first thing the customer reads before the survey starts.</p>
+                    </div>
+                  )}
+
+                  {/* IVR Configuration */}
+                  {d.welcomeMode !== 'none' && (
+                    <div className="border border-[#E2E8F0] rounded-lg p-4 space-y-3">
+                      <p className="text-sm text-[#0F172A]">
+                        <span className="font-medium">IVR Configuration –</span>{' '}
+                        <span className="text-[#64748B]">Upload Audio For Survey Introduction. The customer hears this audio before the first question plays.</span>
+                      </p>
+                      <div className="border-2 border-dashed border-[#CBD5E1] rounded-lg px-4 py-5 flex items-center justify-between gap-4 bg-[#F8FAFC]">
+                        <span className="text-sm text-[#94A3B8]">Upload audio recording of the introduction greeting (.mp3 or .wav)</span>
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] transition-colors flex-shrink-0"
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+                            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+                          </svg>
+                          Browse
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Digital Configuration */}
+                  {d.welcomeMode !== 'none' && (
+                    <div className="border border-[#E2E8F0] rounded-lg p-4 space-y-3">
+                      <p className="text-sm text-[#0F172A]">
+                        <span className="font-medium">Digital Configuration –</span>{' '}
+                        <span className="text-[#64748B]">Specify the labels for the action buttons on the survey introduction screen.</span>
+                      </p>
+                      <div className={cn('grid gap-4', d.welcomeMode === 'with-optout' ? 'grid-cols-2' : 'grid-cols-1 max-w-xs')}>
+                        <div>
+                          <label className="block text-sm font-medium text-[#0F172A] mb-1">Start Survey Button Label</label>
+                          <input
+                            className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce]"
+                            placeholder="Get Started"
+                            value={d.buttonToStart}
+                            onChange={e => set('buttonToStart', e.target.value)}
+                          />
                         </div>
-                        <textarea
-                          className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce] resize-y min-h-[72px]"
-                          rows={3}
-                          maxLength={240}
-                          placeholder={`"{{First Name}}", we'd love to hear about your experience today. Just two minutes of your time.`}
-                          value={d.welcomeMessage}
-                          onChange={e => set('welcomeMessage', e.target.value)}
-                        />
-                        {d.channel === 'Digital' && (
-                          <div className={cn('grid gap-3 mt-4 pt-3 border-t border-[#E2E8F0]', d.welcomeMode === 'with-optout' ? 'grid-cols-2' : 'grid-cols-1')}>
-                            <div>
-                              <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] mb-1">Start survey button label</div>
-                              <input className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-[#F1F5F9] text-[#64748B] cursor-not-allowed" disabled readOnly value={d.buttonToStart}/>
-                            </div>
-                            {d.welcomeMode === 'with-optout' && (
-                              <div>
-                                <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] mb-1">Opt-out button label</div>
-                                <input className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-[#F1F5F9] text-[#64748B] cursor-not-allowed" disabled readOnly value={d.buttonToOptOut}/>
-                              </div>
-                            )}
+                        {d.welcomeMode === 'with-optout' && (
+                          <div>
+                            <label className="block text-sm font-medium text-[#0F172A] mb-1">Decline Button Label</label>
+                            <input
+                              className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce]"
+                              placeholder="Not Today"
+                              value={d.buttonToOptOut}
+                              onChange={e => set('buttonToOptOut', e.target.value)}
+                            />
                           </div>
                         )}
                       </div>
                     </div>
                   )}
+
                 </div>
               </div>
 
