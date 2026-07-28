@@ -642,6 +642,7 @@ function QuestionWizard({
   const [wizardMode, setWizardMode] = useState<'ai' | 'template'>('ai')
   const [aiPrompt, setAiPrompt] = useState(AI_DEFAULT_PROMPT)
   const [aiGenerating, setAiGenerating] = useState(false)
+  const [editingAiItem, setEditingAiItem] = useState<QuestionItem | null>(null)
 
   const addAiQuestions = () => {
     setSelected(prev => {
@@ -737,6 +738,21 @@ function QuestionWizard({
   }
 
   return createPortal(
+    <>
+    {editingAiItem && (() => {
+      const def = findQuestionDef(editingAiItem.id)
+      if (!def) return null
+      return (
+        <QuestionConfigModal
+          item={editingAiItem}
+          def={def}
+          onClose={() => setEditingAiItem(null)}
+          onSave={updated => {
+            setSelected(prev => prev.map(q => q.id === editingAiItem.id ? { ...q, ...updated } : q))
+          }}
+        />
+      )
+    })()}
     <div
       style={{ position: 'fixed', inset: 0, zIndex: 800, display: 'flex', alignItems: 'stretch', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
       onClick={e => { if (e.target === e.currentTarget) onCancel() }}
@@ -859,7 +875,7 @@ function QuestionWizard({
                               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
                                 <span style={{ font: '400 14px/20px Inter, sans-serif', color: '#0F172A' }}>{item.editedText || def.text}</span>
                                 <button
-                                  onClick={() => { setWizardMode('template'); setExpandedIds(prev => ({ ...prev, [item.id]: true })) }}
+                                  onClick={() => setEditingAiItem(item)}
                                   style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 7, border: '1px solid #E2E8F0', background: '#fff', font: '500 12px/16px Inter, sans-serif', color: '#0F172A', cursor: 'pointer', flexShrink: 0 }}
                                 >
                                   <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1171,6 +1187,169 @@ function QuestionWizard({
           </div>
         </div>
       </div>
+    </div>
+    </>,
+    document.body
+  )
+}
+
+// ── QuestionConfigModal ─────────────────────────────────────────────────────────
+
+function findQuestionDef(id: string): QuestionDef | undefined {
+  return QUESTION_BANK.find(x => x.id === id) || AI_GENERATED_DEFS.find(x => x.id === id)
+}
+
+function QuestionConfigModal({
+  item,
+  def,
+  onSave,
+  onClose,
+}: {
+  item: QuestionItem
+  def: QuestionDef
+  onSave: (updated: Partial<QuestionItem>) => void
+  onClose: () => void
+}) {
+  const [editedText, setEditedText] = useState(item.editedText ?? def.text)
+  const [scaleLabels, setScaleLabels] = useState<string[]>(
+    item.scaleLabels && item.scaleLabels.length ? [...item.scaleLabels] : (def.type === 'nps' ? Array(11).fill('') : ['', '', '', '', ''])
+  )
+  const [yesnoLabels, setYesnoLabels] = useState<string[]>(item.yesnoLabels ?? ['Yes', 'No'])
+
+  const typeLabel = def.type === 'scale' ? 'Scale'
+    : def.type === 'nps' ? '0–10 Scale'
+    : def.type === 'yesno' ? 'Yes/No'
+    : def.type === 'select' ? 'Single Select'
+    : 'Free Text'
+
+  const updateScaleLabel = (idx: number, value: string) => {
+    if (value.length > 20) return
+    setScaleLabels(prev => { const next = [...prev]; next[idx] = value; return next })
+  }
+
+  const updateYesnoLabel = (idx: number, value: string) => {
+    setYesnoLabels(prev => { const next = [...prev]; next[idx] = value; return next })
+  }
+
+  const handleSave = () => {
+    onSave({
+      editedText,
+      scaleLabels,
+      yesnoLabels: def.type === 'yesno' ? yesnoLabels : item.yesnoLabels,
+    })
+    onClose()
+  }
+
+  return createPortal(
+    <div
+      style={{ position: 'fixed', inset: 0, zIndex: 950, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
+      onClick={e => { if (e.target === e.currentTarget) onClose() }}
+    >
+      <div
+        style={{ background: '#fff', width: '100%', maxWidth: 640, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
+          <h2 style={{ font: '600 17px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>{typeLabel} Question Configuration</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4, borderRadius: 6 }}>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* Body */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
+          {/* Question text */}
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <span style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A' }}>Edit Question Text</span>
+              <span style={{ font: '400 12px/16px Inter, sans-serif', color: editedText.length > 180 ? '#f97316' : '#94A3B8' }}>{editedText.length}/200</span>
+            </div>
+            <textarea
+              rows={3}
+              maxLength={200}
+              value={editedText}
+              onChange={e => setEditedText(e.target.value)}
+              style={{ width: '100%', font: '400 14px/20px Inter, sans-serif', padding: '12px 14px', border: '1px solid #E2E8F0', borderRadius: 10, outline: 'none', resize: 'vertical', color: '#0F172A' }}
+            />
+          </div>
+
+          {/* Scale / NPS labels */}
+          {(def.type === 'scale' || def.type === 'nps') && (() => {
+            const points = def.type === 'nps' ? Array.from({ length: 11 }, (_, i) => i) : [1, 2, 3, 4, 5]
+            const defaultPlaceholders = def.type === 'nps'
+              ? ['Not at all likely', '', '', '', '', '', '', '', '', '', 'Extremely likely']
+              : ['Very Bad', 'Bad', 'Neutral', 'Good', 'Excellent']
+            return (
+              <div>
+                <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A', marginBottom: 12 }}>Edit Answer: Scale Labels</div>
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${points.length}, 1fr)`, gap: 10 }}>
+                  {points.map((point, idx) => {
+                    const val = scaleLabels[idx] || ''
+                    return (
+                      <div key={point}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
+                          <span style={{ font: '500 12px/16px Inter, sans-serif', color: '#0F172A', whiteSpace: 'nowrap' }}>
+                            {point}
+                          </span>
+                          <span style={{ font: '400 11px/14px Inter, sans-serif', color: val.length >= 18 ? '#f97316' : '#94A3B8' }}>{val.length}/20</span>
+                        </div>
+                        <input
+                          maxLength={20}
+                          value={val}
+                          placeholder={defaultPlaceholders[idx] ? `eg: ${defaultPlaceholders[idx]}` : ''}
+                          onChange={e => updateScaleLabel(idx, e.target.value)}
+                          style={{ width: '100%', font: '400 13px/18px Inter, sans-serif', padding: '9px 10px', border: '1px solid #E2E8F0', borderRadius: 8, outline: 'none', color: '#0F172A' }}
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
+
+          {/* Yes/No labels */}
+          {def.type === 'yesno' && (
+            <div>
+              <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A', marginBottom: 12 }}>Edit Answer: Yes / No Labels</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                {['Yes', 'No'].map((defaultLabel, idx) => (
+                  <div key={idx}>
+                    <div style={{ font: '500 12px/16px Inter, sans-serif', color: '#0F172A', marginBottom: 6 }}>Option {idx + 1}</div>
+                    <input
+                      value={yesnoLabels[idx] ?? defaultLabel}
+                      placeholder={defaultLabel}
+                      onChange={e => updateYesnoLabel(idx, e.target.value)}
+                      style={{ width: '100%', font: '400 13px/18px Inter, sans-serif', padding: '9px 10px', border: '1px solid #E2E8F0', borderRadius: 8, outline: 'none', color: '#0F172A' }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Select options — fixed, read only */}
+          {def.type === 'select' && def.options && (
+            <div>
+              <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A', marginBottom: 12 }}>Answer Options</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {def.options.map((opt, i) => (
+                  <span key={i} style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A', background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 6, padding: '6px 14px' }}>{opt}</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '16px 24px', borderTop: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
+          <button onClick={onClose} style={{ padding: '8px 18px', border: '1px solid #E2E8F0', background: '#fff', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>Cancel</button>
+          <button onClick={handleSave} style={{ padding: '8px 18px', background: '#126bce', border: 'none', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#fff' }}>Save Changes</button>
+        </div>
+      </div>
     </div>,
     document.body
   )
@@ -1192,6 +1371,7 @@ function ChannelQuestionMode({
   onSelectedChange: (items: QuestionItem[]) => void
 }) {
   const [wizardOpen, setWizardOpen] = useState(false)
+  const [editingItem, setEditingItem] = useState<QuestionItem | null>(null)
 
   const handleModeClick = (opt: 'ai' | 'standard') => {
     if (opt === 'standard') setWizardOpen(true)
@@ -1219,6 +1399,20 @@ function ChannelQuestionMode({
           onCancel={handleWizardCancel}
         />
       )}
+      {editingItem && (() => {
+        const def = findQuestionDef(editingItem.id)
+        if (!def) return null
+        return (
+          <QuestionConfigModal
+            item={editingItem}
+            def={def}
+            onClose={() => setEditingItem(null)}
+            onSave={updated => {
+              onSelectedChange(selected.map(q => q.id === editingItem.id ? { ...q, ...updated } : q))
+            }}
+          />
+        )
+      })()}
       <div>
         <div className="text-sm font-medium text-[#0F172A] mb-3">
           Select Question Mode <span className="text-[#dc2626]">*</span>
@@ -1274,7 +1468,7 @@ function ChannelQuestionMode({
                     <div className="flex items-start justify-between gap-3">
                       <span className="text-sm text-[#0F172A]">{item.editedText || def.text}</span>
                       <button
-                        onClick={() => setWizardOpen(true)}
+                        onClick={() => setEditingItem(item)}
                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[#E2E8F0] bg-white text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] transition-colors flex-shrink-0"
                       >
                         <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
