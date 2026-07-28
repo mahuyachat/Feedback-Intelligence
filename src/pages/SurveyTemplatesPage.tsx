@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 
 /* ============================================================
- * Survey Templates Page — TypeScript port of lyra/designs.jsx
+ * Surveys Page — TypeScript port of lyra/designs.jsx
  * Manages its own internal navigation: list → detail / create / edit
  * ============================================================ */
 
@@ -270,7 +270,7 @@ function SurveyDesignsGrid({
     <div className="flex flex-col h-full bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
       {/* Page header */}
       <div className="flex items-center justify-between px-8 pt-6 pb-4 flex-shrink-0">
-        <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">Survey Templates</h1>
+        <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">Surveys</h1>
         <button
           className="inline-flex items-center gap-2 rounded-lg bg-[#126bce] text-white text-sm font-medium px-4 py-2 hover:bg-[#0f5ab8] transition-colors"
           onClick={() => onCreate(channelTab)}
@@ -477,7 +477,7 @@ function SurveyTemplateDetail({
     <div className="flex flex-col h-full bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 px-8 pt-4 text-xs text-[#64748B] flex-shrink-0">
-        <button className="hover:text-[#0F172A] transition-colors" onClick={onBack}>Survey Templates</button>
+        <button className="hover:text-[#0F172A] transition-colors" onClick={onBack}>Surveys</button>
         <span className="text-[#CBD5E1]">/</span>
         <span className="text-[#0F172A] font-medium">{d.name}</span>
       </div>
@@ -1188,15 +1188,15 @@ function CreateSurveyDesign({
     <div className="flex flex-col h-full bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 px-8 pt-4 text-xs text-[#64748B] flex-shrink-0">
-        <button className="hover:text-[#0F172A] transition-colors" onClick={onCancel}>Survey Templates</button>
+        <button className="hover:text-[#0F172A] transition-colors" onClick={onCancel}>Surveys</button>
         <span className="text-[#CBD5E1]">/</span>
-        <span className="text-[#0F172A] font-medium">{isEdit ? d.name : 'New Survey Template'}</span>
+        <span className="text-[#0F172A] font-medium">{isEdit ? d.name : 'New Survey'}</span>
       </div>
 
       {/* Page header */}
       <div className="flex items-center gap-3 px-8 pt-3 pb-4 flex-shrink-0">
         <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">
-          {isEdit ? d.name : 'New Survey Template'}
+          {isEdit ? d.name : 'New Survey'}
         </h1>
         <span className={cn(
           'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border',

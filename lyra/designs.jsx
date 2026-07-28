@@ -1,4 +1,4 @@
-/* Feedback Intelligence — Survey Templates admin page.
+/* Feedback Intelligence — Surveys admin page.
    Survey templates are reusable presets separated from campaigns, so multiple
    campaigns can share the same question set, display style, and delivery rules.
    (Internal field names like `surveyDesignId` are kept for backward compatibility.) */
@@ -60,7 +60,7 @@ function SurveyTemplateDetail({ design: initial, onBack, onEdit }) {
     <div className="pane" style={{ overflow: "hidden" }}>
       {/* Breadcrumb */}
       <div className="crumbs">
-        <a href="#" onClick={e => { e.preventDefault(); onBack(); }}>Survey Templates</a>
+        <a href="#" onClick={e => { e.preventDefault(); onBack(); }}>Surveys</a>
         <span className="sep">/</span>
         <span className="last">{d.name}</span>
       </div>
@@ -241,7 +241,7 @@ function SurveyDesignsGrid({ onCreate, onOpen, onEdit, newDesigns = [] }) {
   return (
     <div className="pane">
       <div className="pane-head">
-        <h1>Survey Templates</h1>
+        <h1>Surveys</h1>
         <div className="head-actions">
           <button className="btn primary" onClick={() => onCreate(channelTab)}>
             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -864,15 +864,15 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
     <div className="pane" style={{ overflow: "hidden" }}>
       {/* Breadcrumb */}
       <div className="crumbs">
-        <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Survey Templates</a>
+        <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Surveys</a>
         <span className="sep">/</span>
-        <span className="last">{isEdit ? d.name : "New Survey Template"}</span>
+        <span className="last">{isEdit ? d.name : "New Survey"}</span>
       </div>
 
       {/* Page header */}
       <div className="pane-head" style={{ paddingTop: 6 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <h1>{isEdit ? d.name : "New Survey Template"}</h1>
+          <h1>{isEdit ? d.name : "New Survey"}</h1>
           <span style={{
             display: "inline-flex", alignItems: "center", gap: 5,
             padding: "3px 10px", borderRadius: "var(--radius-round)",

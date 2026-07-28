@@ -3,7 +3,7 @@
 const FI_NAV = [
   { type: "group", icon: "campaigns", label: "Campaign Management", expanded: true, children: [
     { label: "Survey Campaigns", key: "campaigns" },
-    { label: "Survey Templates", key: "designs", isNew: true },
+    { label: "Surveys", key: "designs", isNew: true },
   ]},
   { type: "leaf", icon: "topics", label: "VU Score Model", isNew: true, key: "ontology" },
 ];
