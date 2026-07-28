@@ -139,6 +139,8 @@ const QUESTION_BANK: QuestionDef[] = [
   { id: 'q12', text: 'Please describe the factors that contributed to your stated likelihood to recommend NICE CXone?',                    type: 'text' },
 ]
 
+const TEMPLATE_BANK_IDS = ['q1', 'q2', 'q3', 'q4']
+
 const Q_TYPE_META: Record<string, { label: string; color: string; bg: string }> = {
   scale:  { label: '1–5 Scale',     color: '#126bce', bg: '#eff6ff' },
   nps:    { label: '0–10 Scale',    color: '#6d28d9', bg: '#ede9fe' },
@@ -659,7 +661,7 @@ function QuestionWizard({
   }
 
   const selectedIds = selected.map(q => q.id)
-  const available = QUESTION_BANK.filter(q => !selectedIds.includes(q.id))
+  const available = QUESTION_BANK.filter(q => TEMPLATE_BANK_IDS.includes(q.id) && !selectedIds.includes(q.id))
   const atMax = selected.length >= MAX
 
   const addQuestion = (id: string) => {
@@ -905,26 +907,37 @@ function QuestionWizard({
                   All questions added
                 </div>
               )}
-              {available.map((q, i) => {
+              {available.map(q => {
                 const tm = Q_TYPE_META[q.type] || Q_TYPE_META.text
                 return (
                   <div key={q.id}
                     draggable
                     onDragStart={() => { dragRef.current = { type: 'bank', id: q.id } }}
-                    onClick={() => addQuestion(q.id)}
-                    title={atMax ? 'Maximum 5 questions reached' : 'Click or drag to add'}
-                    style={{ padding: '10px 12px', marginBottom: 8, borderRadius: 8, background: '#fff', border: '1px solid rgba(0,0,0,0.08)', display: 'flex', alignItems: 'flex-start', gap: 10, cursor: atMax ? 'not-allowed' : 'grab', opacity: atMax ? 0.5 : 1, userSelect: 'none' }}
+                    style={{ padding: '12px 14px', marginBottom: 8, borderRadius: 10, background: '#EFF6FF', border: '1.5px solid #BFDBFE', display: 'flex', alignItems: 'flex-start', gap: 10, cursor: atMax ? 'not-allowed' : 'grab', opacity: atMax ? 0.5 : 1, userSelect: 'none' }}
                   >
-                    <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', marginTop: 2, flexShrink: 0 }}>Q{i + 1}</span>
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A' }}>{q.text}</span>
-                      <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999, alignSelf: 'flex-start' }}>{tm.label}</span>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="#94A3B8" style={{ flexShrink: 0, marginTop: 4 }}>
+                      <circle cx="5" cy="3.5" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="5" cy="12.5" r="1.3"/>
+                      <circle cx="11" cy="3.5" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="11" cy="12.5" r="1.3"/>
+                    </svg>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                        <span style={{ font: '400 14px/20px Inter, sans-serif', color: '#0F172A' }}>{q.text}</span>
+                        <button
+                          onClick={() => addQuestion(q.id)}
+                          disabled={atMax}
+                          title={atMax ? 'Maximum 5 questions reached' : 'Add to survey'}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 7, border: '1px solid #E2E8F0', background: '#fff', font: '500 12px/16px Inter, sans-serif', color: '#0F172A', cursor: atMax ? 'not-allowed' : 'pointer', flexShrink: 0 }}
+                        >
+                          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round">
+                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                          </svg>
+                          Add
+                        </button>
+                      </div>
+                      <div style={{ marginTop: 8 }}>
+                        <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999 }}>{tm.label}</span>
+                      </div>
                     </div>
-                    {!atMax && (
-                      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#126bce" strokeWidth="1.8" strokeLinecap="round" style={{ flexShrink: 0, marginTop: 3 }}>
-                        <line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/>
-                      </svg>
-                    )}
                   </div>
                 )
               })}
