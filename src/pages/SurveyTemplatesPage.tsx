@@ -1394,8 +1394,13 @@ function QuestionSettingsModal({
                       </div>
                       <button
                         onClick={() => setShowPreview(true)}
-                        style={{ background: 'none', border: 'none', padding: 0, whiteSpace: 'nowrap', color: '#64748B', cursor: 'pointer', font: '400 13px/18px Inter, sans-serif' }}
-                      >Preview of how style would look</button>
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', padding: 0, whiteSpace: 'nowrap', color: '#126bce', cursor: 'pointer', font: '400 13px/18px Inter, sans-serif' }}
+                      >
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/>
+                        </svg>
+                        Preview
+                      </button>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                       {([
