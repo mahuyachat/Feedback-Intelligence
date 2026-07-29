@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 import { AppShell } from './components/layout/AppShell'
 import { TopBar } from './components/layout/TopBar'
-import { TrendingUp, Minus, ChevronRight, Sparkles, AlertTriangle, Activity, Megaphone, FileText, Network } from 'lucide-react'
+import { TrendingUp, Minus, ChevronRight, Sparkles, AlertTriangle, Activity, Megaphone, FileText } from 'lucide-react'
 import { LandingPage } from './pages/LandingPage'
 import { AdminPage } from './pages/AdminPage'
 import { ExperienceIntelligencePage } from './pages/ExperienceIntelligencePage'
@@ -481,7 +481,6 @@ export default function App() {
     { id: 'dashboard', label: 'Operations',         icon: Activity },
     { id: 'campaigns', label: 'Survey Campaigns',   icon: Megaphone },
     { id: 'designs',   label: 'Surveys',   icon: FileText },
-    { id: 'ontology',  label: 'Ontology Studio',    icon: Network },
   ]
   const FI_TITLES: Record<typeof fiSection, string> = {
     dashboard:
