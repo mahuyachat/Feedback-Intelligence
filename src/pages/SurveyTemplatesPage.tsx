@@ -2068,7 +2068,7 @@ function CreateSurveyDesign({
                   <div className="px-6 py-5 bg-white flex items-center justify-between gap-4">
                     <p className="text-sm text-[#0F172A]">
                       <span className="font-medium">Question Settings –</span>{' '}
-                      <span className="text-[#64748B]">Configure channel display and other settings for AI-generated questions.</span>
+                      <span className="text-[#64748B]">Configure settings for AI-generated questions.</span>
                     </p>
                     <button
                       onClick={() => setShowQuestionSettings(true)}
