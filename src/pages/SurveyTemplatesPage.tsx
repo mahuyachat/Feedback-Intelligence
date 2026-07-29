@@ -1145,12 +1145,6 @@ function QuestionConfigModal({
   )
   const [yesnoLabels, setYesnoLabels] = useState<string[]>(item.yesnoLabels ?? ['Yes', 'No'])
 
-  const typeLabel = def.type === 'scale' ? 'Scale'
-    : def.type === 'nps' ? '0–10 Scale'
-    : def.type === 'yesno' ? 'Yes/No'
-    : def.type === 'select' ? 'Single Select'
-    : 'Free Text'
-
   const updateScaleLabel = (idx: number, value: string) => {
     if (value.length > 20) return
     setScaleLabels(prev => { const next = [...prev]; next[idx] = value; return next })
@@ -1179,8 +1173,7 @@ function QuestionConfigModal({
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
-          <h2 style={{ font: '600 17px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>{typeLabel} Question Configuration</h2>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '20px 24px', borderBottom: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4, borderRadius: 6 }}>
             <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
