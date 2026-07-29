@@ -1772,6 +1772,8 @@ function CreateSurveyDesign({
   const [saving, setSaving] = useState(false)
   const [savedAsDraft, setSavedAsDraft] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
+  const [showQuestionSettings, setShowQuestionSettings] = useState(false)
+  const [settingsSection, setSettingsSection] = useState<'channel' | 'other'>('channel')
 
   function handleSaveTemplate(asDraft = false) {
     setSavedAsDraft(asDraft)
@@ -2063,69 +2065,173 @@ function CreateSurveyDesign({
               {/* Rating Format — Digital + AI Generated only */}
               {d.channel === 'Digital' && d.questionModeDigital === 'ai' && (
                 <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
-                  <div className="px-6 py-5 bg-white space-y-4">
+                  <div className="px-6 py-5 bg-white flex items-center justify-between gap-4">
                     <p className="text-sm text-[#0F172A]">
                       <span className="font-medium">Digital Configuration –</span>{' '}
                       <span className="text-[#64748B]">Define how answer options are presented to customers for AI-generated questions.</span>
                     </p>
+                    <button
+                      onClick={() => setShowQuestionSettings(true)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border-none bg-[#126bce] text-xs font-semibold text-white hover:bg-[#0f5ab8] transition-colors flex-shrink-0"
+                    >
+                      <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                      </svg>
+                      Settings
+                    </button>
+                  </div>
 
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <label className="text-sm font-medium text-[#0F172A]">
-                          Display Style <span className="text-[#dc2626]">*</span>
-                        </label>
-                        <button
-                          className="flex items-center gap-1.5 text-xs text-[#126bce] hover:underline"
-                          onClick={() => setShowPreview(true)}
-                        >
-                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/>
-                          </svg>
-                          Preview
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        {([
-                          { v: 'Quick Reply', desc: 'Customer taps a button to answer' },
-                          { v: 'List Picker', desc: 'Customer selects from a scrollable list' },
-                        ] as { v: string; desc: string }[]).map(({ v, desc }) => {
-                          const active = d.displayStyle === v
-                          return (
-                            <label key={v}
-                              className={cn('flex flex-col gap-2 p-3 rounded-lg border cursor-pointer transition-colors', active ? 'border-[#126bce] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]')}
-                              onClick={() => set('displayStyle', v)}
-                            >
-                              <div className="flex items-center gap-2">
-                                <div className={cn('flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center', active ? 'border-[#126bce]' : 'border-[#CBD5E1]')}>
-                                  {active && <div className="w-2 h-2 rounded-full bg-[#126bce]"/>}
+                  {/* Question Settings modal */}
+                  {showQuestionSettings && createPortal(
+                    <div
+                      style={{ position: 'fixed', inset: 0, zIndex: 950, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
+                      onClick={e => { if (e.target === e.currentTarget) setShowQuestionSettings(false) }}
+                    >
+                      <div
+                        style={{ background: '#fff', width: '100%', maxWidth: 760, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+                        onClick={e => e.stopPropagation()}
+                      >
+                        {/* Header */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
+                          <h2 style={{ font: '600 17px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>Question Settings</h2>
+                          <button onClick={() => setShowQuestionSettings(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4, borderRadius: 6 }}>
+                            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                              <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+                            </svg>
+                          </button>
+                        </div>
+
+                        {/* Body */}
+                        <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+
+                          {/* Left nav */}
+                          <div style={{ width: 190, flexShrink: 0, borderRight: '1px solid rgba(0,0,0,0.08)', padding: 12, overflowY: 'auto', background: '#F8FAFC' }}>
+                            {([
+                              {
+                                key: 'channel' as const,
+                                label: 'Channel Settings',
+                                icon: (
+                                  <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                  </svg>
+                                ),
+                              },
+                              {
+                                key: 'other' as const,
+                                label: 'Other Settings',
+                                icon: (
+                                  <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+                                  </svg>
+                                ),
+                              },
+                            ]).map(nav => {
+                              const active = settingsSection === nav.key
+                              return (
+                                <button
+                                  key={nav.key}
+                                  onClick={() => setSettingsSection(nav.key)}
+                                  style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 10px', borderRadius: 8, border: 'none', background: active ? '#EFF6FF' : 'transparent', cursor: 'pointer', marginBottom: 4, textAlign: 'left' }}
+                                >
+                                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 7, background: active ? '#126bce' : 'transparent', color: active ? '#fff' : '#94A3B8', flexShrink: 0 }}>
+                                    {nav.icon}
+                                  </span>
+                                  <span style={{ font: active ? '600 13px/18px Inter, sans-serif' : '400 13px/18px Inter, sans-serif', color: active ? '#0F172A' : '#64748B' }}>{nav.label}</span>
+                                </button>
+                              )
+                            })}
+                          </div>
+
+                          {/* Right content */}
+                          <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
+                          {settingsSection === 'other' ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 240, gap: 8, color: '#94A3B8', textAlign: 'center' }}>
+                              <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" fill="none" strokeWidth="1.5" strokeLinecap="round">
+                                <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+                              </svg>
+                              <span style={{ font: '400 13px/18px Inter, sans-serif' }}>No other settings yet.</span>
+                            </div>
+                          ) : (
+                            <>
+                              <p className="text-sm text-[#0F172A]" style={{ marginBottom: 20 }}>
+                                <span className="font-medium">Digital Configuration –</span>{' '}
+                                <span className="text-[#64748B]">Define how answer options are presented to customers for AI-generated questions.</span>
+                              </p>
+
+                              <div>
+                                <div className="flex items-center justify-between mb-3">
+                                  <label className="text-sm font-medium text-[#0F172A]">
+                                    Display Style <span className="text-[#dc2626]">*</span>
+                                  </label>
+                                  <button
+                                    className="flex items-center gap-1.5 text-xs text-[#126bce] hover:underline"
+                                    onClick={() => setShowPreview(true)}
+                                  >
+                                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/>
+                                    </svg>
+                                    Preview
+                                  </button>
                                 </div>
-                                <span className="text-sm font-medium text-[#0F172A]">{v}</span>
+                                <div className="grid grid-cols-2 gap-3">
+                                  {([
+                                    { v: 'Quick Reply', desc: 'Customer taps a button to answer' },
+                                    { v: 'List Picker', desc: 'Customer selects from a scrollable list' },
+                                  ] as { v: string; desc: string }[]).map(({ v, desc }) => {
+                                    const active = d.displayStyle === v
+                                    return (
+                                      <label key={v}
+                                        className={cn('flex flex-col gap-2 p-3 rounded-lg border cursor-pointer transition-colors', active ? 'border-[#126bce] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]')}
+                                        onClick={() => set('displayStyle', v)}
+                                      >
+                                        <div className="flex items-center gap-2">
+                                          <div className={cn('flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center', active ? 'border-[#126bce]' : 'border-[#CBD5E1]')}>
+                                            {active && <div className="w-2 h-2 rounded-full bg-[#126bce]"/>}
+                                          </div>
+                                          <span className="text-sm font-medium text-[#0F172A]">{v}</span>
+                                        </div>
+                                        <p className="text-xs text-[#64748B] leading-relaxed pl-6">{desc}</p>
+                                      </label>
+                                    )
+                                  })}
+                                </div>
                               </div>
-                              <p className="text-xs text-[#64748B] leading-relaxed pl-6">{desc}</p>
-                            </label>
-                          )
-                        })}
-                      </div>
-                    </div>
 
-                    {d.displayStyle === 'List Picker' && (
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F172A] mb-1">
-                          List Picker Label<span className="text-[#dc2626] ml-0.5">*</span>
-                        </label>
-                        <input
-                          className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce]"
-                          maxLength={20}
-                          placeholder="Rate your experience"
-                          value={d.listPickerLabel}
-                          onChange={e => set('listPickerLabel', e.target.value)}
-                        />
-                        <div className="mt-1 text-xs text-[#94A3B8]">{(d.listPickerLabel || '').length}/20 characters</div>
-                      </div>
-                    )}
+                              {d.displayStyle === 'List Picker' && (
+                                <div style={{ marginTop: 16 }}>
+                                  <label className="block text-sm font-medium text-[#0F172A] mb-1">
+                                    List Picker Label<span className="text-[#dc2626] ml-0.5">*</span>
+                                  </label>
+                                  <input
+                                    className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce]"
+                                    maxLength={20}
+                                    placeholder="Rate your experience"
+                                    value={d.listPickerLabel}
+                                    onChange={e => set('listPickerLabel', e.target.value)}
+                                  />
+                                  <div className="mt-1 text-xs text-[#94A3B8]">{(d.listPickerLabel || '').length}/20 characters</div>
+                                </div>
+                              )}
+                            </>
+                          )}
+                          </div>
+                        </div>
 
-                    {/* Preview modal */}
-                    {showPreview && createPortal(
+                        {/* Footer */}
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '16px 24px', borderTop: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
+                          <button
+                            onClick={() => setShowQuestionSettings(false)}
+                            style={{ padding: '8px 18px', background: '#126bce', border: 'none', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#fff' }}
+                          >Done</button>
+                        </div>
+                      </div>
+                    </div>,
+                    document.body
+                  )}
+
+                  {/* Preview modal */}
+                  {showPreview && createPortal(
                       <div
                         style={{ position: 'fixed', inset: 0, zIndex: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.40)' }}
                         onClick={() => setShowPreview(false)}
@@ -2184,7 +2290,6 @@ function CreateSurveyDesign({
                       </div>,
                       document.body
                     )}
-                  </div>
                 </div>
               )}
             </div>
