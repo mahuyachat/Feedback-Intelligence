@@ -796,7 +796,7 @@ function QuestionWizard({
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#126bce" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
-              <h2 style={{ font: '600 16px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>Configure Questions — {channelLabel}</h2>
+              <h2 style={{ font: '600 16px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>Add Questions</h2>
             </div>
             {/* Mode toggle */}
             <div style={{ display: 'inline-flex', gap: 8 }}>
