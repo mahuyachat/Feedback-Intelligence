@@ -1318,7 +1318,7 @@ function QuestionSettingsModal({
         onClick={e => { if (e.target === e.currentTarget) onClose() }}
       >
         <div
-          style={{ background: '#fff', width: '100%', maxWidth: 760, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+          style={{ background: '#fff', width: '100%', maxWidth: 900, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
           onClick={e => e.stopPropagation()}
         >
           {/* Header */}
@@ -1332,7 +1332,7 @@ function QuestionSettingsModal({
           </div>
 
           {/* Body */}
-          <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+          <div style={{ flex: 1, overflow: 'hidden', display: 'flex', minHeight: 460 }}>
 
             {/* Left nav */}
             <div style={{ width: 190, flexShrink: 0, borderRight: '1px solid rgba(0,0,0,0.08)', padding: 12, overflowY: 'auto', background: '#F8FAFC' }}>
@@ -1342,7 +1342,9 @@ function QuestionSettingsModal({
                   label: 'Channel Settings',
                   icon: (
                     <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                      <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="1.8" fill="none"/>
+                      <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="1.8" fill="none"/>
+                      <line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="1.8" fill="none"/>
                     </svg>
                   ),
                 },
@@ -1385,41 +1387,37 @@ function QuestionSettingsModal({
               <>
               {!isIVR ? (
                 <>
-                  <p style={{ font: '400 13px/20px Inter, sans-serif', color: '#64748B', margin: '0 0 20px' }}>
-                    <span style={{ font: '600 13px/20px Inter, sans-serif', color: '#0F172A' }}>Digital Configuration –</span> Define display style &amp; fallback text for digital survey
-                  </p>
-
                   <div style={{ marginBottom: 20 }}>
-                    <div style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A', marginBottom: 10 }}>
-                      Display Style <span style={{ color: '#dc2626' }}>*</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, flex: 1 }}>
-                        {([
-                          { v: 'Quick Reply', desc: 'Customer taps a button to answer' },
-                          { v: 'List Picker', desc: 'Customer selects from a scrollable list' },
-                        ] as { v: string; desc: string }[]).map(({ v, desc }) => {
-                          const active = displayStyle === v
-                          return (
-                            <label key={v}
-                              style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 10, border: `1.5px solid ${active ? '#126bce' : '#E2E8F0'}`, background: active ? '#EFF6FF' : '#fff', cursor: 'pointer' }}
-                              onClick={() => setDisplayStyle(v)}
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <div style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${active ? '#126bce' : '#CBD5E1'}`, background: active ? '#126bce' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                  {active && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }}/>}
-                                </div>
-                                <span style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>{v}</span>
-                              </div>
-                              <p style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', margin: 0, paddingLeft: 24 }}>{desc}</p>
-                            </label>
-                          )
-                        })}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                      <div style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>
+                        Digital Display Style <span style={{ color: '#dc2626' }}>*</span>
                       </div>
                       <button
                         onClick={() => setShowPreview(true)}
-                        style={{ background: 'none', border: 'none', padding: 0, marginTop: 14, whiteSpace: 'nowrap', color: '#64748B', cursor: 'pointer', font: '400 13px/18px Inter, sans-serif' }}
+                        style={{ background: 'none', border: 'none', padding: 0, whiteSpace: 'nowrap', color: '#64748B', cursor: 'pointer', font: '400 13px/18px Inter, sans-serif' }}
                       >Preview of how style would look</button>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                      {([
+                        { v: 'Quick Reply', desc: 'Customer taps a button to answer' },
+                        { v: 'List Picker', desc: 'Customer selects from a scrollable list' },
+                      ] as { v: string; desc: string }[]).map(({ v, desc }) => {
+                        const active = displayStyle === v
+                        return (
+                          <label key={v}
+                            style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 10, border: `1.5px solid ${active ? '#126bce' : '#E2E8F0'}`, background: active ? '#EFF6FF' : '#fff', cursor: 'pointer' }}
+                            onClick={() => setDisplayStyle(v)}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <div style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${active ? '#126bce' : '#CBD5E1'}`, background: active ? '#126bce' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                {active && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }}/>}
+                              </div>
+                              <span style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>{v}</span>
+                            </div>
+                            <p style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', margin: 0, paddingLeft: 24 }}>{desc}</p>
+                          </label>
+                        )
+                      })}
                     </div>
                     {displayStyle === 'List Picker' && (
                       <div style={{ marginTop: 12 }}>
@@ -2089,7 +2087,7 @@ function CreateSurveyDesign({
                       onClick={e => { if (e.target === e.currentTarget) setShowQuestionSettings(false) }}
                     >
                       <div
-                        style={{ background: '#fff', width: '100%', maxWidth: 760, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+                        style={{ background: '#fff', width: '100%', maxWidth: 900, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
                         onClick={e => e.stopPropagation()}
                       >
                         {/* Header */}
@@ -2103,7 +2101,7 @@ function CreateSurveyDesign({
                         </div>
 
                         {/* Body */}
-                        <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+                        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', minHeight: 460 }}>
 
                           {/* Left nav */}
                           <div style={{ width: 190, flexShrink: 0, borderRight: '1px solid rgba(0,0,0,0.08)', padding: 12, overflowY: 'auto', background: '#F8FAFC' }}>
@@ -2113,7 +2111,9 @@ function CreateSurveyDesign({
                                 label: 'Channel Settings',
                                 icon: (
                                   <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                    <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="1.8" fill="none"/>
+                                    <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="1.8" fill="none"/>
+                                    <line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="1.8" fill="none"/>
                                   </svg>
                                 ),
                               },
@@ -2154,15 +2154,10 @@ function CreateSurveyDesign({
                             </div>
                           ) : (
                             <>
-                              <p className="text-sm text-[#0F172A]" style={{ marginBottom: 20 }}>
-                                <span className="font-medium">Digital Configuration –</span>{' '}
-                                <span className="text-[#64748B]">Define how answer options are presented to customers for AI-generated questions.</span>
-                              </p>
-
                               <div>
                                 <div className="flex items-center justify-between mb-3">
                                   <label className="text-sm font-medium text-[#0F172A]">
-                                    Display Style <span className="text-[#dc2626]">*</span>
+                                    Digital Display Style <span className="text-[#dc2626]">*</span>
                                   </label>
                                   <button
                                     className="flex items-center gap-1.5 text-xs text-[#126bce] hover:underline"
