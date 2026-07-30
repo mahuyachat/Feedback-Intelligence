@@ -1296,7 +1296,7 @@ function QuestionSettingsModal({
   const [menuLabel, setMenuLabel] = useState(item.menuLabel || '')
   const [fallbackText, setFallbackText] = useState(item.fallbackText || '')
   const [showPreview, setShowPreview] = useState(false)
-  const [activeSection, setActiveSection] = useState<'channel' | 'other'>('channel')
+  const [activeSection, setActiveSection] = useState<'channel'>('channel')
 
   const questionText = item.editedText || def.text
 
@@ -1342,15 +1342,6 @@ function QuestionSettingsModal({
                     </svg>
                   ),
                 },
-                {
-                  key: 'other' as const,
-                  label: 'Other Settings',
-                  icon: (
-                    <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-                    </svg>
-                  ),
-                },
               ]).map(nav => {
                 const active = activeSection === nav.key
                 return (
@@ -1370,15 +1361,6 @@ function QuestionSettingsModal({
 
             {/* Right content */}
             <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
-            {activeSection === 'other' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 240, gap: 8, color: '#94A3B8', textAlign: 'center' }}>
-                <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" fill="none" strokeWidth="1.5" strokeLinecap="round">
-                  <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-                </svg>
-                <span style={{ font: '400 13px/18px Inter, sans-serif' }}>No other settings yet.</span>
-              </div>
-            ) : (
-              <>
               {!isIVR ? (
                 <>
                   <div style={{ marginBottom: 20 }}>
@@ -1467,8 +1449,6 @@ function QuestionSettingsModal({
                   </div>
                 </>
               )}
-              </>
-            )}
             </div>
           </div>
 
@@ -1770,7 +1750,7 @@ function CreateSurveyDesign({
   const [savedAsDraft, setSavedAsDraft] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
   const [showQuestionSettings, setShowQuestionSettings] = useState(false)
-  const [settingsSection, setSettingsSection] = useState<'channel' | 'other'>('channel')
+  const [settingsSection, setSettingsSection] = useState<'channel'>('channel')
 
   function handleSaveTemplate(asDraft = false) {
     setSavedAsDraft(asDraft)
@@ -2116,15 +2096,6 @@ function CreateSurveyDesign({
                                   </svg>
                                 ),
                               },
-                              {
-                                key: 'other' as const,
-                                label: 'Other Settings',
-                                icon: (
-                                  <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-                                  </svg>
-                                ),
-                              },
                             ]).map(nav => {
                               const active = settingsSection === nav.key
                               return (
@@ -2144,15 +2115,6 @@ function CreateSurveyDesign({
 
                           {/* Right content */}
                           <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
-                          {settingsSection === 'other' ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 240, gap: 8, color: '#94A3B8', textAlign: 'center' }}>
-                              <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" fill="none" strokeWidth="1.5" strokeLinecap="round">
-                                <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-                              </svg>
-                              <span style={{ font: '400 13px/18px Inter, sans-serif' }}>No other settings yet.</span>
-                            </div>
-                          ) : (
-                            <>
                               <div>
                                 <div className="flex items-center justify-between mb-3">
                                   <label className="text-sm font-medium text-[#0F172A]">
@@ -2207,8 +2169,6 @@ function CreateSurveyDesign({
                                   <div className="mt-1 text-xs text-[#94A3B8]">{(d.listPickerLabel || '').length}/20 characters</div>
                                 </div>
                               )}
-                            </>
-                          )}
                           </div>
                         </div>
 
