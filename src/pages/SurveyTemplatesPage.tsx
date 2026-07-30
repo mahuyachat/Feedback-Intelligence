@@ -1983,7 +1983,6 @@ function CreateSurveyDesign({
               <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
                 <div className="px-6 py-4 bg-white border-b border-[#E2E8F0]">
                   <h2 className="text-sm font-semibold text-[#0F172A]">Question Configuration</h2>
-                  <p className="text-xs text-[#64748B] mt-0.5">Choose how survey questions are generated per channel. AI Generated adapts to each interaction; Static Questions lets you pick up to 5 questions from the template library.</p>
                 </div>
                 <div className="px-6 py-5 bg-white space-y-4">
                   {d.channel === 'Digital' && (
