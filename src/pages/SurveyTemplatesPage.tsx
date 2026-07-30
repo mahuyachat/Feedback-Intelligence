@@ -346,7 +346,7 @@ function SurveyDesignsGrid({
           <circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>
         </svg>
         <span className="text-xs text-[#1e40af]">
-          Reusable templates that define a survey's questions, display style, and delivery rules. Map one template to many campaigns — change the template once and every linked campaign picks it up.
+          Reusable templates that define a survey's questions, display style, and delivery rules. Map one template to many programs — change the template once and every linked program picks it up.
         </span>
       </div>
 
@@ -573,22 +573,22 @@ function SurveyTemplateDetail({
           </div>
         </TemplateConfigGroup>
 
-        {/* 3 — Linked Campaigns */}
-        <TemplateConfigGroup title="Linked Campaigns" num={3}>
+        {/* 3 — Linked Programs */}
+        <TemplateConfigGroup title="Linked Programs" num={3}>
           {d.isDefault ? (
             <div className="flex flex-col items-center justify-center py-10 text-center bg-[#F8FAFC] rounded-lg border border-dashed border-[#CBD5E1]">
               <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3">
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
               </svg>
-              <p className="text-sm font-medium text-[#0F172A] mb-1">No campaigns linked yet</p>
+              <p className="text-sm font-medium text-[#0F172A] mb-1">No programs linked yet</p>
               <p className="text-xs text-[#64748B] max-w-sm">
-                Save this template first, then go to a Campaign and select this template to link it. Linked campaigns will appear here automatically.
+                Save this template first, then go to a Program and select this template to link it. Linked programs will appear here automatically.
               </p>
             </div>
           ) : (
             <div className="text-sm text-[#64748B] italic py-2">
-              No campaigns are linked to this template.
+              No programs are linked to this template.
             </div>
           )}
         </TemplateConfigGroup>
@@ -1728,19 +1728,19 @@ function LinkedCampaignsTable({ linkedIds }: { linkedIds: (string | number)[] })
   if (linkedIds.length === 0) {
     return (
       <div style={{ padding: '32px', textAlign: 'center', color: '#64748B', font: '400 14px/20px Inter, sans-serif', background: '#F8FAFC', borderRadius: 8, border: '1px solid #E2E8F0' }}>
-        No campaigns are linked to this template yet.
+        No programs are linked to this template yet.
       </div>
     )
   }
   return (
     <div style={{ border: '1px solid #E2E8F0', borderRadius: 8, overflow: 'hidden' }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px', padding: '8px 16px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-        <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Campaign</span>
+        <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Program</span>
         <span style={{ font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Status</span>
       </div>
       {linkedIds.map((id, i) => (
         <div key={String(id)} style={{ display: 'grid', gridTemplateColumns: '1fr 140px', alignItems: 'center', padding: '12px 16px', borderBottom: i < linkedIds.length - 1 ? '1px solid #E2E8F0' : 'none', background: '#fff' }}>
-          <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A' }}>Campaign {String(id)}</div>
+          <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A' }}>Program {String(id)}</div>
           <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 10px', borderRadius: 999, background: '#DCFCE7', color: '#166534', font: '500 12px/16px Inter, sans-serif' }}>Active</span>
         </div>
       ))}
@@ -1783,7 +1783,7 @@ function CreateSurveyDesign({
   const STEPS = [
     { n: 0, label: 'Identity',         done: !!d.name },
     { n: 1, label: 'Survey Content',   done: !!d.defaultScaleQuestion },
-    { n: 2, label: 'Linked Campaigns', done: linkedIds.length > 0 },
+    { n: 2, label: 'Linked Programs', done: linkedIds.length > 0 },
     { n: 3, label: 'Summary & Review', done: false },
   ]
 
@@ -1925,7 +1925,7 @@ function CreateSurveyDesign({
                     className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce] resize-none"
                     rows={3}
                     maxLength={200}
-                    placeholder="What this template is for and which campaigns should use it."
+                    placeholder="What this template is for and which programs should use it."
                     value={d.description}
                     onChange={e => set('description', e.target.value)}
                   />
@@ -2290,14 +2290,14 @@ function CreateSurveyDesign({
           )
         })()}
 
-        {/* Step 2: Linked Campaigns */}
+        {/* Step 2: Linked Programs */}
         {activeStep === 2 && (
           <div className="max-w-2xl">
             <div className="border border-[#E2E8F0] rounded-xl overflow-hidden">
               <div className="px-6 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                <h2 className="text-sm font-semibold text-[#0F172A]">Linked Campaigns</h2>
+                <h2 className="text-sm font-semibold text-[#0F172A]">Linked Programs</h2>
                 {isEdit && (
-                  <p className="text-xs text-[#64748B] mt-0.5">Campaigns currently using this template. To link or unlink campaigns, edit the individual campaign.</p>
+                  <p className="text-xs text-[#64748B] mt-0.5">Programs currently using this template. To link or unlink programs, edit the individual program.</p>
                 )}
               </div>
               <div className="px-6 py-5 bg-white">
@@ -2307,9 +2307,9 @@ function CreateSurveyDesign({
                       <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                     </svg>
-                    <p className="text-sm font-medium text-[#0F172A] mb-1">No campaigns linked yet</p>
+                    <p className="text-sm font-medium text-[#0F172A] mb-1">No programs linked yet</p>
                     <p className="text-xs text-[#64748B] max-w-sm">
-                      Save this template first, then go to a Campaign and select this template to link it. Linked campaigns will appear here automatically.
+                      Save this template first, then go to a Program and select this template to link it. Linked programs will appear here automatically.
                     </p>
                   </div>
                 ) : (
@@ -2395,7 +2395,7 @@ function CreateSurveyDesign({
                 {d.defaultCommentQuestion && <SRRow label="Follow-up Question">{d.defaultCommentQuestion}</SRRow>}
               </SRSection>
 
-              <SRSection title="Linked Campaigns" num={3} noEdit>
+              <SRSection title="Linked Programs" num={3} noEdit>
                 <LinkedCampaignsTable linkedIds={linkedIds} />
               </SRSection>
             </div>
@@ -2473,7 +2473,7 @@ function CreateSurveyDesign({
             <p style={{ font: '400 14px/20px Inter, sans-serif', color: '#64748B', margin: 0 }}>
               {savedAsDraft
                 ? `"${d.name}" was saved as a draft. Publish it when it's ready.`
-                : `"${d.name}" is now active and ready to use in campaigns.`}
+                : `"${d.name}" is now active and ready to use in programs.`}
             </p>
           </div>
         </div>,

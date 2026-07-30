@@ -40,7 +40,7 @@ export function CampaignMonitorPage({
         <SectionHeader
           eyebrow="Section 1"
           title="Delivery & funnel health"
-          subtitle="Is the campaign reaching the customers it should be reaching, on the channels it should be reaching them on?"
+          subtitle="Is the program reaching the customers it should be reaching, on the channels it should be reaching them on?"
         />
         <div className="grid grid-cols-3 gap-4">
           <FunnelCard className="col-span-2" />
@@ -66,7 +66,7 @@ export function CampaignMonitorPage({
         <SectionHeader
           eyebrow="Section 2"
           title="VU & topic signal quality"
-          subtitle="Are we surveying interactions worth surveying, or is the campaign drifting toward low-urgency noise?"
+          subtitle="Are we surveying interactions worth surveying, or is the program drifting toward low-urgency noise?"
         />
         <div className="grid grid-cols-3 gap-4">
           <VuTierMixCard className="col-span-2" />
@@ -75,17 +75,17 @@ export function CampaignMonitorPage({
         <VuDriftCard />
         {showInsights && (
           <InsightBlock
-            headline="Call transfer impact is up 24% — it wasn't in the original campaign brief"
+            headline="Call transfer impact is up 24% — it wasn't in the original program brief"
             bullets={[
               'Call transfer impact now generates ~210/week at avg VU 33',
-              'Topic was not a primary trigger when the campaign was launched 14 days ago',
+              'Topic was not a primary trigger when the program was launched 14 days ago',
               'It is currently firing because transferred-call interactions are tagged with Flight Disruption upstream',
             ]}
             impact={[
               'Promoting transfer impact to a primary trigger could yield a more focused survey question set',
-              'Alternatively, splitting it into its own campaign isolates the signal for routing improvements',
+              'Alternatively, splitting it into its own program isolates the signal for routing improvements',
             ]}
-            action="Promote 'Call transfer impact' to a primary trigger, or split into its own campaign"
+            action="Promote 'Call transfer impact' to a primary trigger, or split into its own program"
           />
         )}
 
@@ -100,12 +100,12 @@ export function CampaignMonitorPage({
           <InsightBlock
             headline='"Was the compensation offered reasonable?" is killing completion'
             bullets={[
-              '26% of respondents abandon at this question — 2–3× the rate of every other question in this campaign',
+              '26% of respondents abandon at this question — 2–3× the rate of every other question in this program',
               'Answer rate (52%) and validation alignment (64%) are also the lowest in the survey',
               'Phrasing implies an accusatory frame; respondents who feel under-compensated drop rather than respond',
             ]}
             impact={[
-              'Softer phrasing variants in similar campaigns recover 12–18pp on completion',
+              'Softer phrasing variants in similar programs recover 12–18pp on completion',
               'Improved validation alignment means more usable signal per completed survey',
             ]}
             action='Test softer variant: "How fairly were you compensated for the disruption?"'
@@ -166,14 +166,14 @@ function Header({
           <button
             onClick={onBack}
             className="mt-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a] transition-colors outline-none focus:outline-none"
-            title="Back to campaign dashboard"
+            title="Back to program dashboard"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to dashboard
           </button>
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6366f1] mb-1">
-              Campaign operations
+              Program operations
             </div>
             <h1 className="text-[24px] font-semibold text-[#0f172a] leading-tight">
               {name} <span className="text-[#94a3b8] font-medium">{version}</span>
@@ -725,9 +725,9 @@ function VuDriftCard() {
     <div className="bg-white border border-[#e2e8f0] rounded-[12px] overflow-hidden">
       <div className="px-4 py-3 border-b border-[#e2e8f0] flex items-center justify-between">
         <div>
-          <h3 className="text-[14px] font-semibold text-[#0f172a] leading-tight">Average VU over campaign</h3>
+          <h3 className="text-[14px] font-semibold text-[#0f172a] leading-tight">Average VU over program</h3>
           <p className="text-[12px] text-[#94a3b8] leading-tight mt-0.5">
-            Drift signal — declining trend = campaign sampling lower-urgency interactions
+            Drift signal — declining trend = program sampling lower-urgency interactions
           </p>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-[#94a3b8]">

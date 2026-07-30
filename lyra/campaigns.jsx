@@ -51,7 +51,7 @@ function StatusPill({ s }) {
 
 function WorkingCopyChip() {
   return (
-    <span className="fi-pill working" title="This campaign has unpublished changes">
+    <span className="fi-pill working" title="This program has unpublished changes">
       <svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
       Working Copy
     </span>
@@ -359,11 +359,11 @@ function SurveyCampaignsGrid({ onCreate, onOpen }) {
   return (
     <div className="pane">
       <div className="pane-head">
-        <h1>Survey Campaigns</h1>
+        <h1>Programs</h1>
         <div className="head-actions">
           <button className="btn primary" onClick={onCreate}>
             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Create Campaign
+            Create Program
           </button>
         </div>
       </div>
@@ -372,7 +372,7 @@ function SurveyCampaignsGrid({ onCreate, onOpen }) {
       <div className="toolbar" style={{ paddingTop: 14 }}>
         <div className="search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input placeholder="Search campaigns"
+          <input placeholder="Search programs"
             value={search} onChange={e => setSearch(e.target.value)}/>
         </div>
         <FilterChip label="Status" value={statusFilter} options={statusOptions}
@@ -392,22 +392,22 @@ function SurveyCampaignsGrid({ onCreate, onOpen }) {
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <button className="btn" disabled={!canActivate}
             style={!canActivate ? { opacity: 0.5, cursor: "not-allowed" } : undefined}
-            title={selCount === 0 ? "Select campaigns to enable" : "Activate selected"}
+            title={selCount === 0 ? "Select programs to enable" : "Activate selected"}
             onClick={() => canActivate && bulkSetStatus("active")}>
             <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
             Activate
           </button>
           <button className="btn" disabled={!canDeactivate}
             style={!canDeactivate ? { opacity: 0.5, cursor: "not-allowed" } : undefined}
-            title={selCount === 0 ? "Select campaigns to enable" : "Pause selected"}
+            title={selCount === 0 ? "Select programs to enable" : "Pause selected"}
             onClick={() => canDeactivate && bulkSetStatus("paused")}>
             <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
             Deactivate
           </button>
           <button className="btn" disabled={!canDelete}
             style={!canDelete ? { opacity: 0.5, cursor: "not-allowed" } : { color: "var(--fi-red)" }}
-            title={selCount === 0 ? "Select campaigns to enable" : "Delete selected"}
-            onClick={() => canDelete && window.confirm(`Delete ${selCount} campaign${selCount===1?"":"s"}? This cannot be undone.`) && bulkDelete()}>
+            title={selCount === 0 ? "Select programs to enable" : "Delete selected"}
+            onClick={() => canDelete && window.confirm(`Delete ${selCount} program${selCount===1?"":"s"}? This cannot be undone.`) && bulkDelete()}>
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
             Delete
           </button>
@@ -419,7 +419,7 @@ function SurveyCampaignsGrid({ onCreate, onOpen }) {
           <circle cx="12" cy="12" r="9"/>
           <path d="M12 16v-4M12 8h.01"/>
         </svg>
-        <span>Drag any row by its grip handle to reorder routing priority. When an interaction matches multiple campaigns, the lower-numbered campaign wins. Draft and ended campaigns don't participate.</span>
+        <span>Drag any row by its grip handle to reorder routing priority. When an interaction matches multiple programs, the lower-numbered program wins. Draft and ended programs don't participate.</span>
       </div>
       <div className="table-wrap">
         <table>
@@ -436,10 +436,10 @@ function SurveyCampaignsGrid({ onCreate, onOpen }) {
                   }}/>
               </th>
               <th style={{ width: 110 }} title="Drag rows to reorder routing priority">
-                Campaign priority
+                Program priority
                 <svg viewBox="0 0 24 24" width="11" height="11" style={{ marginLeft: 4, opacity: 0.5, verticalAlign: "-1px" }} stroke="currentColor" fill="none" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
               </th>
-              <th>Campaign</th>
+              <th>Program</th>
               <th>Status</th>
               <th>Channels</th>
               <th>Sampling</th>
@@ -488,7 +488,7 @@ function SurveyCampaignsGrid({ onCreate, onOpen }) {
                   <td style={{ padding: 0, textAlign: "center", color: "var(--lyra-slate-400)",
                     cursor: routing ? "grab" : "not-allowed",
                     opacity: routing ? 1 : 0.25 }}
-                    title={routing ? "Drag to reorder" : "Draft/Ended campaigns don't participate in routing"}>
+                    title={routing ? "Drag to reorder" : "Draft/Ended programs don't participate in routing"}>
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
                       <circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/>
                       <circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/>
@@ -992,9 +992,9 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
         <div className="crumbs">
           <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Feedback Intelligence</a>
           <span className="sep">/</span>
-          <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Survey Campaigns</a>
+          <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Programs</a>
           <span className="sep">/</span>
-          <a href="#" onClick={e => { e.preventDefault(); setReviewing(false); }}>Create Campaign</a>
+          <a href="#" onClick={e => { e.preventDefault(); setReviewing(false); }}>Create Program</a>
           <span className="sep">/</span>
           <span className="last">Review &amp; Activate</span>
         </div>
@@ -1002,14 +1002,14 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
           <div style={{ flex: 1 }}>
             <h1>Review &amp; Activate</h1>
             <p style={{ margin: "var(--space-1) 0 0", font: "400 13px/20px var(--font-sans)", color: "var(--color-fg-secondary)" }}>
-              Confirm your campaign settings before it goes live.
+              Confirm your program settings before it goes live.
             </p>
           </div>
           <div className="head-actions">
             <button className="btn" onClick={() => setReviewing(false)}>← Back to edit</button>
             <button className="btn" onClick={() => onSave({ ...c, status: "draft" })}>Save as draft</button>
             <button className="btn primary" onClick={() => onSave({ ...c, status: "active" })}>
-              Activate Campaign →
+              Activate Program →
             </button>
           </div>
         </div>
@@ -1021,8 +1021,8 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
                 <strong>Template:</strong>&nbsp;{selectedTemplate.name}
               </div>
             )}
-            <SummarySection title="Campaign Identity">
-              <SRow label="Campaign Name" value={c.name}/>
+            <SummarySection title="Program Identity">
+              <SRow label="Program Name" value={c.name}/>
               <SRow label="Description" value={c.description || null}/>
               <SRow label="Start Date" value={c.startDate}/>
               <SRow label="End Date" value={c.ongoing ? "Ongoing" : (c.endDate || null)}/>
@@ -1048,7 +1048,7 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
               <button className="btn" onClick={() => setReviewing(false)}>← Back to edit</button>
               <button className="btn" onClick={() => onSave({ ...c, status: "draft" })}>Save as draft</button>
               <button className="btn primary" onClick={() => onSave({ ...c, status: "active" })}>
-                Activate Campaign →
+                Activate Program →
               </button>
             </div>
           </div>
@@ -1063,17 +1063,17 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
   return (
     <div className="pane" style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <div className="crumbs">
-        <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Survey Campaigns</a>
+        <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Programs</a>
         <span className="sep">/</span>
-        <span className="last">Create New Survey Campaign</span>
+        <span className="last">Create New Survey Program</span>
       </div>
 
       <div className="pane-head" style={{ paddingTop: 6 }}>
-        <h1>Create New Survey Campaign</h1>
+        <h1>Create New Survey Program</h1>
         <div className="head-actions">
           <button className="ai-sparkle-btn">
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.42 1.42M11.53 11.53l1.42 1.42M3.05 12.95l1.42-1.42M11.53 4.47l1.42-1.42"/></svg>
-            AI Campaign Assistant
+            AI Program Assistant
           </button>
           <button className="btn" onClick={onCancel}>Cancel</button>
           <button className="btn" disabled={!canDraft} onClick={() => onSave({ ...c, status: "draft" })}>Save as draft</button>
@@ -1125,7 +1125,7 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
                       <h2 className="setup-section-title">Choose a Template</h2>
                       <span style={{ font: "400 12px/16px var(--font-sans)", color: "var(--color-fg-secondary)", background: "rgba(0,0,0,0.06)", padding: "2px 8px", borderRadius: "var(--radius-round)" }}>Optional</span>
                     </div>
-                    <p className="setup-section-sub">Jumpstart your campaign — templates pre-fill channels, sampling rate &amp; survey design.</p>
+                    <p className="setup-section-sub">Jumpstart your program — templates pre-fill channels, sampling rate &amp; survey design.</p>
                   </div>
                   <div style={{ display: "flex", gap: "var(--space-2)" }}>
                     {selectedTemplate && (
@@ -1154,19 +1154,19 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
                 <div className="setup-section-head">
                   <div>
                     <h2 className="setup-section-title">Start from Scratch</h2>
-                    <p className="setup-section-sub">Configure every detail of your campaign manually.</p>
+                    <p className="setup-section-sub">Configure every detail of your program manually.</p>
                   </div>
                 </div>
                 <div className="setup-section-body">
                 <div className="field-grid-2">
                   <div className="field-cell">
-                    <label className="field-label">Campaign Name<span className="req">*</span></label>
+                    <label className="field-label">Program Name<span className="req">*</span></label>
                     <input className={`fi-input${nameErr ? " error" : ""}`} placeholder="Type"
                       aria-invalid={nameErr || undefined}
                       value={c.name} onChange={e => set("name", e.target.value)}/>
                     {nameErr && <div className="field-control"><span className="error-msg">
                       <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="6"/><line x1="8" y1="5" x2="8" y2="8.5"/><circle cx="8" cy="11" r=".6" fill="currentColor"/></svg>
-                      Campaign name is required
+                      Program name is required
                     </span></div>}
                   </div>
                   <div className="field-cell">
@@ -1366,7 +1366,7 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
               <div className="wz-content-card">
               <div className="wz-step-head">
                 <h2>Intelligence & Survey</h2>
-                <p>Choose the AI model and survey design for this campaign.</p>
+                <p>Choose the AI model and survey design for this program.</p>
               </div>
               <div className="intel-sub-section">
                 {(() => {
@@ -1376,7 +1376,7 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
                       <span className="step-num" style={{ display: "flex", fontSize: 0 }}>
                         <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.42 1.42M11.53 11.53l1.42 1.42M3.05 12.95l1.42-1.42M11.53 4.47l1.42-1.42"/></svg>
                       </span>
-                      <div style={{ flex: 1 }}><h3>Topic AI Model</h3><div className="sub">Select an AI model to power your campaign intelligence</div></div>
+                      <div style={{ flex: 1 }}><h3>Topic AI Model</h3><div className="sub">Select an AI model to power your program intelligence</div></div>
                       <button className="btn" onClick={() => setModelDrawerOpen(true)}>Choose Topic AI Model →</button>
                     </header>
                   );
@@ -1488,7 +1488,7 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
                 )}
 
                 <SRSection title="Template & Identity" num={1}>
-                  <SRRow label="Campaign Name">{c.name || <span style={{ color: "var(--color-status-error)" }}>Required</span>}</SRRow>
+                  <SRRow label="Program Name">{c.name || <span style={{ color: "var(--color-status-error)" }}>Required</span>}</SRRow>
                   {c.description && <SRRow label="Description">{c.description}</SRRow>}
                   <SRRow label="Active Date Range">
                     {c.startDate ? (c.ongoing ? `Ongoing from ${c.startDate}` : c.endDate ? `${c.startDate} — ${c.endDate}` : c.startDate) : "Not set"}
@@ -1546,7 +1546,7 @@ function CreateCampaign({ template: initialTemplate, onCancel, onSave }) {
             <button className="btn" onClick={() => onSave({ ...c, status: "draft" })}>Save as draft</button>
             <button className="btn primary" disabled={!canActivate}
               onClick={() => onSave({ ...c, status: "active" })}>
-              Activate Campaign →
+              Activate Program →
             </button>
           </>
         )}
@@ -1682,7 +1682,7 @@ function ModelPickerDrawer({ currentId, onClose, onSelect }) {
           <div style={{ flex: 1 }}>
             <div style={{ font: "600 16px/24px var(--font-sans)", color: "var(--color-fg-default)" }}>Choose AI Model</div>
             <div style={{ font: "400 13px/20px var(--font-sans)", color: "var(--color-fg-secondary)", marginTop: 2 }}>
-              Select the model that best fits your campaign goals.
+              Select the model that best fits your program goals.
             </div>
           </div>
           <button className="tmpl-drawer-close" onClick={onClose}>
@@ -1796,7 +1796,7 @@ function SurveyPickerDrawer({ currentId, onClose, onSelect }) {
           <div style={{ flex: 1 }}>
             <div style={{ font: "600 16px/24px var(--font-sans)", color: "var(--color-fg-default)" }}>Choose Survey Template</div>
             <div style={{ font: "400 13px/20px var(--font-sans)", color: "var(--color-fg-secondary)", marginTop: 2 }}>
-              Select the survey that best matches your campaign's measurement goal.
+              Select the survey that best matches your program's measurement goal.
             </div>
           </div>
           <button className="tmpl-drawer-close" onClick={onClose}>
@@ -1982,7 +1982,7 @@ function FloatingMetrics({ campaign: c }) {
 
   return (
     <div className="summary-card">
-      <div className="summary-card-head">Campaign Summary</div>
+      <div className="summary-card-head">Program Summary</div>
       <div className="summary-card-rows">
         {rows.map(r => (
           <div key={r.label} className="summary-card-row">
@@ -2014,10 +2014,10 @@ function CampaignDetail({ campaign, onBack, onEdit }) {
 
   const publishWorkingCopy = () => {
     setC({ ...c, hasWorkingCopy: false, publishedVersion: c.workingCopyVersion, publishedAt: "May 13, 2026" });
-    setToast({ msg: `Working copy published as v${c.workingCopyVersion}. Campaign is now live with new configuration.` });
+    setToast({ msg: `Working copy published as v${c.workingCopyVersion}. Program is now live with new configuration.` });
   };
   const discardWorkingCopy = () => {
-    if (!window.confirm("Discard all unpublished changes? The campaign will return to v" + c.publishedVersion + ".")) return;
+    if (!window.confirm("Discard all unpublished changes? The program will return to v" + c.publishedVersion + ".")) return;
     setC({ ...c, hasWorkingCopy: false });
     setToast({ msg: `Working copy discarded. v${c.publishedVersion} remains active.` });
   };
@@ -2031,7 +2031,7 @@ function CampaignDetail({ campaign, onBack, onEdit }) {
   return (
     <div className="pane" style={{ overflow: "hidden" }}>
       <div className="crumbs">
-        <a href="#" onClick={e => { e.preventDefault(); onBack(); }}>Survey Campaigns</a>
+        <a href="#" onClick={e => { e.preventDefault(); onBack(); }}>Programs</a>
         <span className="sep">/</span>
         <span className="last">{c.name}</span>
       </div>
@@ -2095,7 +2095,7 @@ function CampaignDetail({ campaign, onBack, onEdit }) {
             </svg>
           </div>
           <div className="working-banner-body">
-            <div className="working-banner-title">This campaign has unpublished changes</div>
+            <div className="working-banner-title">This program has unpublished changes</div>
             <div className="working-banner-sub">
               Active version <strong>v{c.publishedVersion}</strong> (published {c.publishedAt}) continues to run.
               Working copy <strong>v{c.workingCopyVersion}</strong> was edited by {c.workingCopyEditedBy} on {c.workingCopyEditedAt}.
@@ -2192,7 +2192,7 @@ function CampaignSummaryCard({ campaign: c }) {
   ];
 
   const rows = isLive ? metricRows : configRows;
-  const headLabel = isLive ? "Live Metrics" : "Campaign Summary";
+  const headLabel = isLive ? "Live Metrics" : "Program Summary";
 
   return (
     <div className="detail-summary-card">
@@ -2261,8 +2261,8 @@ function ConfigurationView({ campaign: c }) {
   return (
     <div className="cfg-group-stack">
       {/* Step 0 mirror: Template & Identity */}
-      <ConfigGroup num="1" title="Campaign Identity & Scope">
-        <DefRow label="Campaign Name">{c.name}</DefRow>
+      <ConfigGroup num="1" title="Program Identity & Scope">
+        <DefRow label="Program Name">{c.name}</DefRow>
         {c.description && <DefRow label="Description">{c.description}</DefRow>}
         <DefRow label="Active Date Range">{dateRange}</DefRow>
         <DefRow label="Channels">
@@ -2589,7 +2589,7 @@ function CampaignTemplatePicker({ onSelect, onSkip }) {
       {/* Page header */}
       <div className="pane-head" style={{ background: "var(--lyra-white)", borderBottom: "1px solid var(--color-border-subtle)", padding: "var(--space-4) var(--space-6)" }}>
         <div style={{ flex: 1 }}>
-          <h1 style={{ margin: 0 }}>Choose a Campaign Template</h1>
+          <h1 style={{ margin: 0 }}>Choose a Program Template</h1>
           <p style={{ margin: "var(--space-1) 0 0", font: "400 14px/20px var(--font-sans)", color: "var(--color-fg-secondary)" }}>
             Start from a template — we'll pre-fill the settings. You can customise everything before activating.
           </p>

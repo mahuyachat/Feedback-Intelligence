@@ -479,7 +479,7 @@ export default function App() {
   // the prototype screens (own chrome hidden via ?embed=full).
   const FI_NAV_ITEMS = [
     { id: 'dashboard', label: 'Operations',         icon: Activity },
-    { id: 'campaigns', label: 'Survey Campaigns',   icon: Megaphone },
+    { id: 'campaigns', label: 'Programs',   icon: Megaphone },
     { id: 'designs',   label: 'Surveys',   icon: FileText },
   ]
   const FI_TITLES: Record<typeof fiSection, string> = {
@@ -487,11 +487,11 @@ export default function App() {
       page === 'campaign-portfolio'
         ? 'Operations Dashboard'
         : page === 'campaign-insight' && selectedCampaign
-        ? `${selectedCampaign.name} · Campaign Insight`
+        ? `${selectedCampaign.name} · Program Insight`
         : selectedCampaign
         ? `${selectedCampaign.name} ${selectedCampaign.version}`
         : 'Feedback Intelligence Dashboard',
-    campaigns: 'Survey Campaigns',
+    campaigns: 'Programs',
     designs:   'Surveys',
     ontology:  'Ontology Studio',
   }
@@ -534,10 +534,10 @@ export default function App() {
                 onClick={() => setPage('dashboard')}
                 className="text-[#64748b] hover:text-[#0f172a] font-medium transition-colors outline-none focus:outline-none"
               >
-                {selectedCampaign ? selectedCampaign.name : 'Campaign'}
+                {selectedCampaign ? selectedCampaign.name : 'Program'}
               </button>
               <ChevronRight className="h-3 w-3 text-[#94a3b8]" />
-              <span className="text-[#0f172a] font-medium">Campaign Insight</span>
+              <span className="text-[#0f172a] font-medium">Program Insight</span>
             </div>
 
             {/* Title row */}
@@ -545,10 +545,10 @@ export default function App() {
               <div>
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4f46e5] mb-1">
                   <Sparkles className="h-3 w-3" fill="#6366f1" />
-                  Campaign Insight
+                  Program Insight
                 </div>
                 <h1 className="text-[28px] font-semibold text-[#0f172a] leading-[1.2]">
-                  {selectedCampaign ? selectedCampaign.name : 'Campaign Insight'}
+                  {selectedCampaign ? selectedCampaign.name : 'Program Insight'}
                 </h1>
               </div>
             </div>
@@ -567,7 +567,7 @@ export default function App() {
               </button>
               <ChevronRight className="h-3 w-3 text-[#94a3b8]" />
               <span className="text-[#0f172a] font-medium">
-                {selectedCampaign ? selectedCampaign.name : 'Campaign'}
+                {selectedCampaign ? selectedCampaign.name : 'Program'}
               </span>
             </div>
 
@@ -582,7 +582,7 @@ export default function App() {
                   className="inline-flex items-center gap-1.5 rounded-md border border-[#c7d2fe] bg-[#eef2ff] hover:bg-[#e0e7ff] px-3 py-1.5 text-[12px] font-semibold text-[#4f46e5] transition-colors outline-none focus:outline-none"
                 >
                   <Sparkles className="h-3.5 w-3.5" fill="#6366f1" />
-                  View Campaign Insight
+                  View Program Insight
                 </button>
               </div>
             </div>

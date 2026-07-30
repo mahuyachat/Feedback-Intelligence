@@ -90,7 +90,7 @@ function VUScoreModel() {
             <span style={{ margin: "0 var(--space-2)" }}>·</span>
             Last published May 04, 2026 by Maria Cohen
             <span style={{ margin: "0 var(--space-2)" }}>·</span>
-            Applied to <strong style={{ color: "var(--lyra-slate-900)", fontWeight: 500 }}>5 active campaigns</strong>
+            Applied to <strong style={{ color: "var(--lyra-slate-900)", fontWeight: 500 }}>5 active programs</strong>
           </div>
         </div>
         <div className="head-actions" style={{ marginTop: 4 }}>

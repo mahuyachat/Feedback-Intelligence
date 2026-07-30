@@ -128,7 +128,7 @@ export function CohortPage({ onBack, onOpenInteraction }: { onBack: () => void; 
               Channel: All ▾
             </button>
             <button className="inline-flex items-center rounded-full border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs text-[#475569] hover:bg-[#F1F5F9]">
-              Campaign: All ▾
+              Program: All ▾
             </button>
             <div className="ml-auto relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#94A3B8] pointer-events-none" />
@@ -148,7 +148,7 @@ export function CohortPage({ onBack, onOpenInteraction }: { onBack: () => void; 
                   <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#475569]">ID</th>
                   <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#475569]">Date</th>
                   <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#475569]">Channel</th>
-                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#475569]">Campaign</th>
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#475569]">Program</th>
                   <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#475569]">Agent</th>
                   <th className="px-3 py-2.5 text-right text-xs font-semibold text-[#475569]">Match</th>
                   <th className="px-3 py-2.5 text-right text-xs font-semibold text-[#475569]">Rating</th>

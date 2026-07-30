@@ -126,8 +126,8 @@ function SurveyTemplateDetail({ design: initial, onBack, onEdit }) {
 
               </TemplateConfigGroup>
 
-              {/* 3 — Linked Campaigns */}
-              <TemplateConfigGroup title="Linked Campaigns" num={3}>
+              {/* 3 — Linked Programs */}
+              <TemplateConfigGroup title="Linked Programs" num={3}>
                 {d.isDefault ? (
                   <div style={{
                     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
@@ -140,20 +140,20 @@ function SurveyTemplateDetail({ design: initial, onBack, onEdit }) {
                       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                     </svg>
                     <p style={{ font: "500 14px/20px var(--font-sans)", color: "var(--color-fg-default)", margin: "0 0 6px" }}>
-                      No campaigns linked yet
+                      No programs linked yet
                     </p>
                     <p style={{ font: "400 13px/18px var(--font-sans)", color: "var(--color-fg-secondary)", margin: 0, maxWidth: 400 }}>
-                      Save this template first, then go to a Campaign and select this template to link it. Linked campaigns will appear here automatically.
+                      Save this template first, then go to a Program and select this template to link it. Linked programs will appear here automatically.
                     </p>
                   </div>
                 ) : linkedCampaigns.length === 0 ? (
                   <div style={{ padding: "var(--space-3) 0", font: "400 14px/20px var(--font-sans)", color: "var(--color-fg-secondary)", fontStyle: "italic" }}>
-                    No campaigns are linked to this template.
+                    No programs are linked to this template.
                   </div>
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", border: "1px solid var(--color-border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden", marginTop: "var(--space-2)" }}>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 140px", padding: "var(--space-2) var(--space-4)", background: "var(--lyra-slate-50)", borderBottom: "1px solid var(--color-border-subtle)" }}>
-                      {["Campaign", "Status"].map(h => (
+                      {["Program", "Status"].map(h => (
                         <span key={h} style={{ font: "500 11px/16px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</span>
                       ))}
                     </div>
@@ -286,7 +286,7 @@ function SurveyDesignsGrid({ onCreate, onOpen, onEdit, newDesigns = [] }) {
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 16v-4M12 8h.01"/>
           </svg>
-          <span>Reusable templates that define a survey's questions, display style, and delivery rules. Map one template to many campaigns — change the template once and every linked campaign picks it up.</span>
+          <span>Reusable templates that define a survey's questions, display style, and delivery rules. Map one template to many programs — change the template once and every linked program picks it up.</span>
         </div>
         <table>
           <thead>
@@ -838,7 +838,7 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
   const STEPS = [
     { n: 0, label: "Identity",         done: !!d.name },
     { n: 1, label: "Survey Content",   done: !!d.defaultScaleQuestion },
-    { n: 2, label: "Linked Campaigns", done: linkedIds.length > 0 },
+    { n: 2, label: "Linked Programs", done: linkedIds.length > 0 },
     { n: 3, label: "Summary & Review", done: false },
   ];
 
@@ -947,7 +947,7 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
                         Description
                         <span className="char-counter">{(d.description || "").length}/200</span>
                       </label>
-                      <textarea className="fi-input" rows={3} maxLength={200} placeholder="What this template is for and which campaigns should use it."
+                      <textarea className="fi-input" rows={3} maxLength={200} placeholder="What this template is for and which programs should use it."
                         value={d.description} onChange={e => set("description", e.target.value)}/>
                       <div className="help">Help your team understand when to apply this template.</div>
                     </div>
@@ -1169,14 +1169,14 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
             </div>;
           })()}
 
-          {/* ── Step 2: Linked Campaigns ── */}
+          {/* ── Step 2: Linked Programs ── */}
           {activeStep === 2 && (
             <div className="wz-step-content">
               <div className="setup-section">
                 <div className="setup-section-head">
                   <div>
-                    <h2 className="setup-section-title">Linked Campaigns</h2>
-                    {isEdit && <p className="setup-section-sub">Campaigns currently using this template. To link or unlink campaigns, edit the individual campaign.</p>}
+                    <h2 className="setup-section-title">Linked Programs</h2>
+                    {isEdit && <p className="setup-section-sub">Programs currently using this template. To link or unlink programs, edit the individual program.</p>}
                   </div>
                 </div>
                 <div className="setup-section-body">
@@ -1192,10 +1192,10 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                       </svg>
                       <p style={{ font: "500 14px/20px var(--font-sans)", color: "var(--color-fg-default)", margin: "0 0 6px" }}>
-                        No campaigns linked yet
+                        No programs linked yet
                       </p>
                       <p style={{ font: "400 13px/18px var(--font-sans)", color: "var(--color-fg-secondary)", margin: 0, maxWidth: 400 }}>
-                        Save this template first, then go to a Campaign and select this template to link it. Linked campaigns will appear here automatically.
+                        Save this template first, then go to a Program and select this template to link it. Linked programs will appear here automatically.
                       </p>
                     </div>
                   ) : (
@@ -1273,7 +1273,7 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
                   </>}
                 </SRSection>
 
-                <SRSection title="Linked Campaigns" num={3} noEdit>
+                <SRSection title="Linked Programs" num={3} noEdit>
                   <LinkedCampaignsTable linkedIds={linkedIds} currentDesignId={initial?.id} />
                 </SRSection>
               </div>
@@ -1320,7 +1320,7 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
               </svg>
             </div>
             <h2 className="activate-title">Template Saved!</h2>
-            <p className="activate-sub">"{d.name}" is ready to use in campaigns.</p>
+            <p className="activate-sub">"{d.name}" is ready to use in programs.</p>
           </div>
         </div>,
         document.body
@@ -1337,7 +1337,7 @@ function LinkedCampaignsTable({ linkedIds, currentDesignId }) {
     <div>
       {rows.length === 0 ? (
         <div style={{ padding: "var(--space-8)", textAlign: "center", color: "var(--color-fg-secondary)", font: "400 14px/20px var(--font-sans)", background: "var(--lyra-slate-50)", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border-subtle)" }}>
-          No campaigns are linked to this template yet.
+          No programs are linked to this template yet.
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", border: "1px solid var(--color-border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden" }}>
@@ -1348,7 +1348,7 @@ function LinkedCampaignsTable({ linkedIds, currentDesignId }) {
             background: "var(--lyra-slate-50)",
             borderBottom: "1px solid var(--color-border-subtle)",
           }}>
-            <span style={{ font: "500 11px/16px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Campaign</span>
+            <span style={{ font: "500 11px/16px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Program</span>
             <span style={{ font: "500 11px/16px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Status</span>
           </div>
           {/* Rows */}

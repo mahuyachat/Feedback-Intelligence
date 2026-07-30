@@ -333,7 +333,7 @@ export function AnalysisPage({ onBack, onOpenCohort }: { onBack: () => void; onO
                 </div>
               </div>
 
-              {/* Card 2 — Campaign has been optimized */}
+              {/* Card 2 — Program has been optimized */}
               <div className="flex-1 rounded-lg border border-[#E5E7EB] bg-white p-[18px] flex flex-col">
                 {/* Pill — Auto-optimized status */}
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#DCFCE7] px-2.5 py-1 text-[11px] font-semibold text-[#166534] self-start">
@@ -348,7 +348,7 @@ export function AnalysisPage({ onBack, onOpenCohort }: { onBack: () => void; onO
                   </div>
                   <Sparkles className="h-4 w-4 text-[#D97706] flex-shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-sm font-semibold text-[#0F172A]">Campaign has been optimized</div>
+                    <div className="text-sm font-semibold text-[#0F172A]">Program has been optimized</div>
                     <div className="text-xs text-[#64748B] mt-0.5">Hold these ratings pending the routing alignment</div>
                   </div>
                 </div>
@@ -371,7 +371,7 @@ export function AnalysisPage({ onBack, onOpenCohort }: { onBack: () => void; onO
 
                 {/* Description */}
                 <p className="mt-4 text-xs text-[#475569] leading-relaxed" style={{ minHeight: '90px' }}>
-                  FI has tightened the campaign's suppression rule to prevent further pollution from this pattern, and tagged the 1,343 affected ratings for QM review. Decide whether to permanently exclude or re-include them after the routing is aligned to the new policy.
+                  FI has tightened the program's suppression rule to prevent further pollution from this pattern, and tagged the 1,343 affected ratings for QM review. Decide whether to permanently exclude or re-include them after the routing is aligned to the new policy.
                 </p>
 
                 {/* Action chip — right-aligned, footer */}
@@ -447,16 +447,16 @@ export function AnalysisPage({ onBack, onOpenCohort }: { onBack: () => void; onO
 
         {/* Three accordions side-by-side */}
         <div className="flex gap-4">
-          {/* Accordion 1 — Campaign Concentration */}
+          {/* Accordion 1 — Program Concentration */}
         <div className="flex-1 rounded-lg border border-[#E5E7EB] bg-white overflow-hidden">
           <button
             onClick={handleAccordion1Toggle}
             className="w-full px-5 py-5 flex items-center justify-between cursor-pointer hover:bg-[#FAFAFA] transition-colors group"
           >
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#475569]">THE FRICTION LIVES IN 2 CAMPAIGNS</div>
-              <div className="text-[15px] font-semibold text-[#0F172A] text-left mt-1">Which campaigns are affected?</div>
-              <div className="text-xs text-[#64748B] mt-1 text-left">Both affected campaigns account for 100% of the 1,343-customer drop</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#475569]">THE FRICTION LIVES IN 2 PROGRAMS</div>
+              <div className="text-[15px] font-semibold text-[#0F172A] text-left mt-1">Which programs are affected?</div>
+              <div className="text-xs text-[#64748B] mt-1 text-left">Both affected programs account for 100% of the 1,343-customer drop</div>
               <div className="flex items-center gap-2 mt-1.5 justify-start">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-semibold text-[#991B1B]">
                   <span className="text-xs">⊙</span>
@@ -482,7 +482,7 @@ export function AnalysisPage({ onBack, onOpenCohort }: { onBack: () => void; onO
           >
             <div className={`px-5 pb-5 ${animateAccordion1 ? 'animate-accordion-1' : ''}`}>
               <div className="grid grid-cols-2 gap-4">
-                {/* Campaign 1 — Retention Voice Q2 */}
+                {/* Program 1 — Retention Voice Q2 */}
                 <div className="campaign-card rounded-md border border-[#E5E7EB] bg-[#F8FAFC] p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-[#0F172A]">Retention Voice Q2</span>
@@ -511,7 +511,7 @@ export function AnalysisPage({ onBack, onOpenCohort }: { onBack: () => void; onO
                   </div>
                 </div>
 
-                {/* Campaign 2 — Billing Resolution CSAT Q2 */}
+                {/* Program 2 — Billing Resolution CSAT Q2 */}
                 <div className="campaign-card rounded-md border border-[#E5E7EB] bg-[#F8FAFC] p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-[#0F172A]">Billing Resolution CSAT Q2</span>

@@ -33,9 +33,9 @@ export function SurveyCampaignMonitoringPage({
 
         <section>
           <div className="flex items-baseline justify-between mb-3">
-            <h2 className="text-[16px] font-semibold text-[#0f172a]">Campaign Performance</h2>
+            <h2 className="text-[16px] font-semibold text-[#0f172a]">Program Performance</h2>
             <span className="text-[11px] text-[#94a3b8]">
-              Live across active campaigns · last 30 days
+              Live across active programs · last 30 days
             </span>
           </div>
           <KpiRow summary={summary} />
@@ -49,7 +49,7 @@ export function SurveyCampaignMonitoringPage({
 
 /* ---------- Filter row ---------- */
 function FilterRow() {
-  const filters = ['Last 30 days', 'All Campaigns', 'All Channels', 'All Categories']
+  const filters = ['Last 30 days', 'All Programs', 'All Channels', 'All Categories']
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
@@ -57,7 +57,7 @@ function FilterRow() {
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#94a3b8] pointer-events-none" />
           <input
             type="text"
-            placeholder="Search campaigns"
+            placeholder="Search programs"
             className="h-[34px] w-[220px] pl-8 pr-3 bg-white border border-[#e2e8f0] rounded-[8px] text-[12px] text-[#0f172a] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#3b82f6] focus:border-transparent"
           />
         </div>
@@ -80,7 +80,7 @@ function KpiRow({ summary }: { summary: ReturnType<typeof portfolioSummary> }) {
   return (
     <div className="grid grid-cols-4 gap-4">
       <KpiTile
-        label="Active campaigns"
+        label="Active programs"
         value={`${summary.activeCount}`}
         sub="1 launched this week"
       />
@@ -152,7 +152,7 @@ function CampaignTable({ onSelectCampaign }: { onSelectCampaign: (id: string) =>
         <thead>
           <tr className="border-b border-[#f1f5f9]">
             <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-[#94a3b8]">
-              Campaign
+              Program
             </th>
             <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-[#94a3b8]">
               Status

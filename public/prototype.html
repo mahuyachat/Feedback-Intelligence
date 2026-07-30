@@ -6080,7 +6080,7 @@ const CAMPAIGNS = [
     hasWorkingCopy: true, workingCopyVersion: 2, publishedVersion: 1, publishedAt: "Mar 15, 2026", workingCopyEditedBy: "Maria Cohen", workingCopyEditedAt: "May 12, 2026",
     sampling: 85, sent: 6720, completion: 31.8, vu: 72,
     owner: "Maria Cohen", created: "Mar 12, 2026", updated: "May 12, 2026", endDate: null },
-  { id: 16, name: "Seasonal Campaign — Q1 2026",
+  { id: 16, name: "Seasonal Program — Q1 2026",
     status: "expired", channels: ["voice"], surveyDesignId: "csat-quick",
     sampling: 100, sent: 18900, completion: 24.5, vu: 65,
     owner: "Dev Patel", created: "Jan 01, 2026", updated: "Mar 31, 2026", endDate: "Mar 31, 2026" },
@@ -6203,7 +6203,7 @@ function StatusPill({ s }) {
 
 function WorkingCopyChip() {
   return (
-    <span className="fi-pill working" title="This campaign has unpublished changes">
+    <span className="fi-pill working" title="This program has unpublished changes">
       <svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
       Working Copy
     </span>
@@ -6410,7 +6410,7 @@ function RowActions({ campaign, statusOf, onActivate, onDeactivate, onDelete, on
           <button
             className={`row-action-item danger${(s === "active" || s === "expired") ? " disabled" : ""}`}
             disabled={s === "active" || s === "expired"}
-            title={s === "active" ? "Deactivate the campaign before deleting" : s === "expired" ? "Expired campaigns cannot be deleted" : undefined}
+            title={s === "active" ? "Deactivate the program before deleting" : s === "expired" ? "Expired programs cannot be deleted" : undefined}
             onClick={() => { if (s !== "active" && s !== "expired") { onDelete(campaign.id); setOpen(false); } }}
           >
             <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -6563,7 +6563,7 @@ function SurveyCampaignsGrid({ onCreate, onOpen, newCampaigns = [] }) {
     <div className="pane">
       <div className="pane-head">
         <h1 style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-          Survey Campaigns
+          Programs
           <span style={{
             display: "inline-flex", alignItems: "center", justifyContent: "center",
             height: 22, minWidth: 22, padding: "0 var(--space-2)",
@@ -6574,11 +6574,11 @@ function SurveyCampaignsGrid({ onCreate, onOpen, newCampaigns = [] }) {
         </h1>
         <div className="head-actions">
           <button className="btn" onClick={openPriorityModal}>
-            Set Priority for Campaigns
+            Set Priority for Programs
           </button>
           <button className="btn primary" onClick={onCreate}>
             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Create Campaign
+            Create Program
           </button>
         </div>
       </div>
@@ -6587,7 +6587,7 @@ function SurveyCampaignsGrid({ onCreate, onOpen, newCampaigns = [] }) {
       <div className="toolbar" style={{ paddingTop: 14 }}>
         <div className="search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input placeholder="Search campaigns"
+          <input placeholder="Search programs"
             value={search} onChange={e => setSearch(e.target.value)}/>
         </div>
         <FilterChip label="Status" value={statusFilter} options={statusOptions}
@@ -6604,14 +6604,14 @@ function SurveyCampaignsGrid({ onCreate, onOpen, newCampaigns = [] }) {
               <th style={{ width: 110, cursor: "pointer", userSelect: "none" }} onClick={() => toggleSort("priority")}>
                 <span style={{ display: "inline-flex", alignItems: "center" }}>Priority<SortIcon k="priority"/></span>
               </th>
-              <th>Campaign Name</th>
+              <th>Program Name</th>
               <th style={{ cursor: "pointer", userSelect: "none" }} onClick={() => toggleSort("endDate")}>
                 <span style={{ display: "inline-flex", alignItems: "center" }}>Period<SortIcon k="endDate"/></span>
               </th>
               <th style={{ cursor: "pointer", userSelect: "none" }} onClick={() => toggleSort("updated")}>
                 <span style={{ display: "inline-flex", alignItems: "center" }}>Last updated<SortIcon k="updated"/></span>
               </th>
-              <th>Campaign Status</th>
+              <th>Program Status</th>
               <th style={{ width: 52 }}>Actions</th>
             </tr>
           </thead>
@@ -6684,21 +6684,21 @@ function SurveyCampaignsGrid({ onCreate, onOpen, newCampaigns = [] }) {
         <div className="ly-modal-backdrop" onClick={() => setPriorityModalOpen(false)}>
           <div className="ly-modal" onClick={e => e.stopPropagation()}>
             <div className="ly-modal-head">
-              <div className="ly-modal-title">Prioritise Campaigns</div>
+              <div className="ly-modal-title">Prioritise Programs</div>
               <button className="ly-modal-close" onClick={() => setPriorityModalOpen(false)}>
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
             <div className="ly-modal-body">
               <div className="ly-modal-desc">
-                Drag rows to set routing priority. When an interaction matches multiple campaigns, the lower-numbered campaign wins.
+                Drag rows to set routing priority. When an interaction matches multiple programs, the lower-numbered program wins.
               </div>
               <table className="priority-modal-table">
                 <thead>
                   <tr>
                     <th style={{ width: 36, padding: 0 }}></th>
                     <th style={{ width: 130 }}>Priority</th>
-                    <th>Campaign</th>
+                    <th>Program</th>
                     <th>Channels</th>
                   </tr>
                 </thead>
@@ -7218,7 +7218,7 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
   }
 
   const ALL_STEPS = [
-    { n: 0, label: "Campaign, Identity & Scope",   done: !!c.name },
+    { n: 0, label: "Program, Identity & Scope",   done: !!c.name },
     { n: 1, label: "Suppression Rules",     done: true },
     { n: 2, label: "Topic AI Model & Survey Template", done: !!c.aiModelId && !!c.surveyDesignId },
     { n: 3, label: "Summary & Review",      done: false },
@@ -7268,9 +7268,9 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
         <div className="crumbs">
           <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Feedback Intelligence</a>
           <span className="sep">/</span>
-          <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Survey Campaigns</a>
+          <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Programs</a>
           <span className="sep">/</span>
-          <a href="#" onClick={e => { e.preventDefault(); setReviewing(false); }}>Create Campaign</a>
+          <a href="#" onClick={e => { e.preventDefault(); setReviewing(false); }}>Create Program</a>
           <span className="sep">/</span>
           <span className="last">Review &amp; Activate</span>
         </div>
@@ -7278,14 +7278,14 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
           <div style={{ flex: 1 }}>
             <h1>Review &amp; Activate</h1>
             <p style={{ margin: "var(--space-1) 0 0", font: "400 13px/20px var(--font-sans)", color: "var(--color-fg-secondary)" }}>
-              Confirm your campaign settings before it goes live.
+              Confirm your program settings before it goes live.
             </p>
           </div>
           <div className="head-actions">
             <button className="btn" onClick={() => setReviewing(false)}>← Back to edit</button>
             <button className="btn" onClick={() => onSave({ ...c, status: "draft" })}>Save as draft</button>
             <button className="btn primary" onClick={() => onSave({ ...c, status: "active" })}>
-              Activate Campaign →
+              Activate Program →
             </button>
           </div>
         </div>
@@ -7297,8 +7297,8 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
                 <strong>Template:</strong>&nbsp;{selectedTemplate.name}
               </div>
             )}
-            <SummarySection title="Campaign Identity">
-              <SRow label="Campaign Name" value={c.name}/>
+            <SummarySection title="Program Identity">
+              <SRow label="Program Name" value={c.name}/>
               <SRow label="Description" value={c.description || null}/>
               <SRow label="Start Date" value={c.startDate}/>
               <SRow label="End Date" value={c.ongoing ? "Ongoing" : (c.endDate || null)}/>
@@ -7319,7 +7319,7 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
               <button className="btn" onClick={() => setReviewing(false)}>← Back to edit</button>
               <button className="btn" onClick={() => onSave({ ...c, status: "draft" })}>Save as draft</button>
               <button className="btn primary" onClick={() => onSave({ ...c, status: "active" })}>
-                Activate Campaign →
+                Activate Program →
               </button>
             </div>
           </div>
@@ -7335,13 +7335,13 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
   return (
     <div className="pane" style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <div className="crumbs">
-        <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Survey Campaigns</a>
+        <a href="#" onClick={e => { e.preventDefault(); onCancel(); }}>Programs</a>
         <span className="sep">/</span>
-        <span className="last">{editCampaign ? editCampaign.name : "Create New Survey Campaign"}</span>
+        <span className="last">{editCampaign ? editCampaign.name : "Create New Survey Program"}</span>
       </div>
 
       <div className="pane-head" style={{ paddingTop: 6 }}>
-        <h1>{editCampaign ? editCampaign.name : "Create New Survey Campaign"}</h1>
+        <h1>{editCampaign ? editCampaign.name : "Create New Survey Program"}</h1>
       </div>
 
       {/* ── Meta bar — only shown when editing an existing campaign ── */}
@@ -7366,7 +7366,7 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
             )}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-            <span style={{ font: "500 12px/16px var(--font-sans)", color: "var(--color-fg-secondary)" }}>Campaign Status</span>
+            <span style={{ font: "500 12px/16px var(--font-sans)", color: "var(--color-fg-secondary)" }}>Program Status</span>
             <StatusPill s={editCampaign.status}/>
           </div>
         </div>
@@ -7410,8 +7410,8 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
             return <div className="wz-step-content">
 
               <div className="wz-step-head">
-                <h2>Campaign, Identity &amp; Scope</h2>
-                <p>Name the campaign, set its active dates, and choose the teams and interactions it should target.</p>
+                <h2>Program, Identity &amp; Scope</h2>
+                <p>Name the program, set its active dates, and choose the teams and interactions it should target.</p>
               </div>
 
               {/* ── Campaign Identity ── */}
@@ -7419,13 +7419,13 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
                 <div className="setup-section-body">
                 <div className="field-grid-2">
                   <div className="field-cell">
-                    <label className="field-label">Campaign Name<span className="req">*</span><span className="char-counter">{(c.name || "").length}/50</span></label>
+                    <label className="field-label">Program Name<span className="req">*</span><span className="char-counter">{(c.name || "").length}/50</span></label>
                     <input className={`fi-input${nameErr ? " error" : ""}`} placeholder="Type" maxLength={50}
                       aria-invalid={nameErr || undefined}
                       value={c.name} onChange={e => set("name", e.target.value)}/>
                     {nameErr && <div className="field-control"><span className="error-msg">
                       <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="6"/><line x1="8" y1="5" x2="8" y2="8.5"/><circle cx="8" cy="11" r=".6" fill="currentColor"/></svg>
-                      Campaign name is required
+                      Program name is required
                     </span></div>}
                   </div>
                   <div className="field-cell">
@@ -7576,7 +7576,7 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
               <div className="wz-content-card">
               <div className="wz-step-head">
                 <h2>Topic AI Model &amp; Survey Template</h2>
-                <p>Choose the AI model and survey design for this campaign.</p>
+                <p>Choose the AI model and survey design for this program.</p>
               </div>
               <div className="intel-sub-section">
                 {(() => {
@@ -7586,7 +7586,7 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
                       <span className="step-num" style={{ display: "flex", fontSize: 0 }}>
                         <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.42 1.42M11.53 11.53l1.42 1.42M3.05 12.95l1.42-1.42M11.53 4.47l1.42-1.42"/></svg>
                       </span>
-                      <div style={{ flex: 1 }}><h3>Topic AI Model</h3><div className="sub">Select an AI model to power your campaign intelligence</div></div>
+                      <div style={{ flex: 1 }}><h3>Topic AI Model</h3><div className="sub">Select an AI model to power your program intelligence</div></div>
                       <button className="btn" onClick={() => setModelDrawerOpen(true)}>Choose Topic AI Model →</button>
                     </header>
                   );
@@ -7696,8 +7696,8 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
                   </div>
                 )}
 
-                <SRSection title="Campaign, Identity &amp; Scope" num={1}>
-                  <SRRow label="Campaign Name">{c.name || <span style={{ color: "var(--color-status-error)" }}>Required</span>}</SRRow>
+                <SRSection title="Program, Identity &amp; Scope" num={1}>
+                  <SRRow label="Program Name">{c.name || <span style={{ color: "var(--color-status-error)" }}>Required</span>}</SRRow>
                   {c.description && <SRRow label="Description">{c.description}</SRRow>}
                   <SRRow label="Active Date Range">
                     {c.startDate
@@ -7745,7 +7745,7 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
               <button className="btn" onClick={goBack}>← Back</button>
             )}
             <button className="btn primary" onClick={activeStep === 3 ? handleActivate : goNext}>
-              {activeStep === 3 ? "✓ Activate Campaign" : activeStep === 2 ? "Review →" : "Next →"}
+              {activeStep === 3 ? "✓ Activate Program" : activeStep === 2 ? "Review →" : "Next →"}
             </button>
           </>
         ) : (
@@ -7755,7 +7755,7 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
             <button className="btn" onClick={goBack}>← Back</button>
             <button className="btn primary" disabled={!canActivate}
               onClick={() => onSave({ ...c, status: "active" })}>
-              Activate Campaign →
+              Activate Program →
             </button>
           </>
         )}
@@ -7771,7 +7771,7 @@ function CreateCampaign({ template: initialTemplate, editCampaign, onCancel, onS
                 <polyline points="4 13 10 19 20 5" className="activate-check"/>
               </svg>
             </div>
-            <h2 className="activate-title">Campaign Activated!</h2>
+            <h2 className="activate-title">Program Activated!</h2>
             <p className="activate-sub">"{c.name}" is now live and running.</p>
           </div>
         </div>,
@@ -7908,7 +7908,7 @@ function ModelPickerDrawer({ currentId, onClose, onSelect }) {
           <div style={{ flex: 1 }}>
             <div style={{ font: "600 16px/24px var(--font-sans)", color: "var(--color-fg-default)" }}>Choose AI Model</div>
             <div style={{ font: "400 13px/20px var(--font-sans)", color: "var(--color-fg-secondary)", marginTop: 2 }}>
-              Select the model that best fits your campaign goals.
+              Select the model that best fits your program goals.
             </div>
           </div>
           <button className="tmpl-drawer-close" onClick={onClose}>
@@ -8022,7 +8022,7 @@ function SurveyPickerDrawer({ currentId, onClose, onSelect }) {
           <div style={{ flex: 1 }}>
             <div style={{ font: "600 16px/24px var(--font-sans)", color: "var(--color-fg-default)" }}>Choose Survey Template</div>
             <div style={{ font: "400 13px/20px var(--font-sans)", color: "var(--color-fg-secondary)", marginTop: 2 }}>
-              Select the survey that best matches your campaign's measurement goal.
+              Select the survey that best matches your program's measurement goal.
             </div>
           </div>
           <button className="tmpl-drawer-close" onClick={onClose}>
@@ -8198,7 +8198,7 @@ function FloatingMetrics({ campaign: c }) {
 
   return (
     <div className="summary-card">
-      <div className="summary-card-head">Campaign Summary</div>
+      <div className="summary-card-head">Program Summary</div>
       <div className="summary-card-rows">
         {rows.map(r => (
           <div key={r.label} className="summary-card-row">
@@ -8284,10 +8284,10 @@ function CampaignDetail({ campaign, onBack, onEdit }) {
 
   const publishWorkingCopy = () => {
     setC({ ...c, hasWorkingCopy: false, publishedVersion: c.workingCopyVersion, publishedAt: "May 13, 2026" });
-    setToast({ msg: `Working copy published as v${c.workingCopyVersion}. Campaign is now live with new configuration.` });
+    setToast({ msg: `Working copy published as v${c.workingCopyVersion}. Program is now live with new configuration.` });
   };
   const discardWorkingCopy = () => {
-    if (!window.confirm("Discard all unpublished changes? The campaign will return to v" + c.publishedVersion + ".")) return;
+    if (!window.confirm("Discard all unpublished changes? The program will return to v" + c.publishedVersion + ".")) return;
     setC({ ...c, hasWorkingCopy: false });
     setToast({ msg: `Working copy discarded. v${c.publishedVersion} remains active.` });
   };
@@ -8295,7 +8295,7 @@ function CampaignDetail({ campaign, onBack, onEdit }) {
   return (
     <div className="pane" style={{ overflow: "hidden" }}>
       <div className="crumbs">
-        <a href="#" onClick={e => { e.preventDefault(); onBack(); }}>Survey Campaigns</a>
+        <a href="#" onClick={e => { e.preventDefault(); onBack(); }}>Programs</a>
         <span className="sep">/</span>
         <span className="last">{c.name}</span>
       </div>
@@ -8333,7 +8333,7 @@ function CampaignDetail({ campaign, onBack, onEdit }) {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-            <span style={{ font: "500 12px/16px var(--font-sans)", color: "var(--color-fg-secondary)" }}>Campaign Status</span>
+            <span style={{ font: "500 12px/16px var(--font-sans)", color: "var(--color-fg-secondary)" }}>Program Status</span>
             <StatusPill s={c.status}/>
           </div>
         </div>
@@ -8347,7 +8347,7 @@ function CampaignDetail({ campaign, onBack, onEdit }) {
             </svg>
           </div>
           <div className="working-banner-body">
-            <div className="working-banner-title">This campaign has unpublished changes</div>
+            <div className="working-banner-title">This program has unpublished changes</div>
             <div className="working-banner-sub">
               Active version <strong>v{c.publishedVersion}</strong> (published {c.publishedAt}) continues to run.
               Working copy <strong>v{c.workingCopyVersion}</strong> was edited by {c.workingCopyEditedBy} on {c.workingCopyEditedAt}.
@@ -8389,7 +8389,7 @@ function CampaignDetail({ campaign, onBack, onEdit }) {
                 { section: "Volume & Sampling", field: "Sampling Rate", from: "50%", to: "65%" },
                 { section: "Suppression Rules", field: "Recency Window", from: "30 days", to: "14 days" },
                 { section: "Topic AI Model & Survey Template", field: "Survey Template", from: "Post-Chat CSAT", to: "NPS Pulse Survey" },
-                { section: "Campaign Identity & Scope", field: "Active Date Range", from: "2026-05-12 — 2026-12-31", to: "2026-05-12 — Ongoing" },
+                { section: "Program Identity & Scope", field: "Active Date Range", from: "2026-05-12 — 2026-12-31", to: "2026-05-12 — Ongoing" },
               ].map((row, i) => (
                 <div key={i} style={{ background: "var(--lyra-slate-50)", border: "1px solid var(--color-border-subtle)", borderRadius: "var(--radius-md)", padding: "var(--space-3) var(--space-4)" }}>
                   <div style={{ font: "500 11px/14px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "var(--space-2)" }}>{row.section}</div>
@@ -8500,7 +8500,7 @@ function CampaignSummaryCard({ campaign: c }) {
   ];
 
   const rows = configRows;
-  const headLabel = "Campaign Summary";
+  const headLabel = "Program Summary";
 
   return (
     <div className="detail-summary-card">
@@ -8572,8 +8572,8 @@ function ConfigurationView({ campaign: c }) {
   return (
     <div className="cfg-group-stack">
       {/* Step 0 mirror: Template, Identity &amp; Scope */}
-      <ConfigGroup num="1" title="Campaign Identity & Scope">
-        <DefRow label="Campaign Name">{c.name}</DefRow>
+      <ConfigGroup num="1" title="Program Identity & Scope">
+        <DefRow label="Program Name">{c.name}</DefRow>
         {c.description && <DefRow label="Description">{c.description}</DefRow>}
         <DefRow label="Active Date Range">{dateRange}</DefRow>
         <DefRow label="Teams">{c.queues?.length ? c.queues.join(", ") : <span style={{ color: "var(--color-fg-secondary)" }}>Not set</span>}</DefRow>
@@ -8584,7 +8584,7 @@ function ConfigurationView({ campaign: c }) {
 
       {/* Step 1 mirror: Suppression Rules */}
       <ConfigGroup num="2" title="Suppression Rules">
-        <DefRow label="Opt-out tag" tooltip="When enabled, customers who have opted out of surveys are automatically excluded from receiving this campaign.">
+        <DefRow label="Opt-out tag" tooltip="When enabled, customers who have opted out of surveys are automatically excluded from receiving this program.">
           {c.suppressOptOut !== false ? "Enabled" : "Disabled"}
         </DefRow>
         <DefRow label="Recency window" tooltip="Prevents a customer from receiving this survey if they were already surveyed within the defined number of days. Reduces survey fatigue.">
@@ -8887,7 +8887,7 @@ function CampaignTemplatePicker({ onSelect, onSkip }) {
       {/* Page header */}
       <div className="pane-head" style={{ background: "var(--lyra-white)", borderBottom: "1px solid var(--color-border-subtle)", padding: "var(--space-4) var(--space-6)" }}>
         <div style={{ flex: 1 }}>
-          <h1 style={{ margin: 0 }}>Choose a Campaign Template</h1>
+          <h1 style={{ margin: 0 }}>Choose a Program Template</h1>
           <p style={{ margin: "var(--space-1) 0 0", font: "400 14px/20px var(--font-sans)", color: "var(--color-fg-secondary)" }}>
             Start from a template — we'll pre-fill the settings. You can customise everything before activating.
           </p>
@@ -9097,7 +9097,7 @@ function SurveyTemplateDetail({ design: initial, onBack, onEdit }) {
               </TemplateConfigGroup>
 
               {/* 3 — Linked Campaigns */}
-              <TemplateConfigGroup title="Linked Campaigns" num={3}>
+              <TemplateConfigGroup title="Linked Programs" num={3}>
                 {d.isDefault ? (
                   <div style={{
                     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
@@ -9110,20 +9110,20 @@ function SurveyTemplateDetail({ design: initial, onBack, onEdit }) {
                       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                     </svg>
                     <p style={{ font: "500 14px/20px var(--font-sans)", color: "var(--color-fg-default)", margin: "0 0 6px" }}>
-                      No campaigns linked yet
+                      No programs linked yet
                     </p>
                     <p style={{ font: "400 13px/18px var(--font-sans)", color: "var(--color-fg-secondary)", margin: 0, maxWidth: 400 }}>
-                      Save this template first, then go to a Campaign and select this template to link it. Linked campaigns will appear here automatically.
+                      Save this template first, then go to a Program and select this template to link it. Linked programs will appear here automatically.
                     </p>
                   </div>
                 ) : linkedCampaigns.length === 0 ? (
                   <div style={{ padding: "var(--space-3) 0", font: "400 14px/20px var(--font-sans)", color: "var(--color-fg-secondary)", fontStyle: "italic" }}>
-                    No campaigns are linked to this template.
+                    No programs are linked to this template.
                   </div>
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", border: "1px solid var(--color-border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden", marginTop: "var(--space-2)" }}>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 140px", padding: "var(--space-2) var(--space-4)", background: "var(--lyra-slate-50)", borderBottom: "1px solid var(--color-border-subtle)" }}>
-                      {["Campaign", "Status"].map(h => (
+                      {["Program", "Status"].map(h => (
                         <span key={h} style={{ font: "500 11px/16px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</span>
                       ))}
                     </div>
@@ -9253,7 +9253,7 @@ function SurveyDesignsGrid({ onCreate, onOpen, onEdit, newDesigns = [] }) {
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 16v-4M12 8h.01"/>
           </svg>
-          <span>Reusable templates that define a survey's questions, display style, and delivery rules. Map one template to many campaigns — change the template once and every linked campaign picks it up.</span>
+          <span>Reusable templates that define a survey's questions, display style, and delivery rules. Map one template to many programs — change the template once and every linked program picks it up.</span>
         </div>
         <table>
           <thead>
@@ -9364,7 +9364,7 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
   const STEPS = [
     { n: 0, label: "Identity",         done: !!d.name },
     { n: 1, label: "Survey Content",   done: !!d.defaultScaleQuestion },
-    { n: 2, label: "Linked Campaigns", done: linkedIds.length > 0 },
+    { n: 2, label: "Linked Programs", done: linkedIds.length > 0 },
     { n: 3, label: "Summary & Review", done: false },
   ];
 
@@ -9457,7 +9457,7 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
                         Description
                         <span className="char-counter">{(d.description || "").length}/200</span>
                       </label>
-                      <textarea className="fi-input" rows={3} maxLength={200} placeholder="What this template is for and which campaigns should use it."
+                      <textarea className="fi-input" rows={3} maxLength={200} placeholder="What this template is for and which programs should use it."
                         value={d.description} onChange={e => set("description", e.target.value)}/>
                       <div className="help">Help your team understand when to apply this template.</div>
                     </div>
@@ -9678,8 +9678,8 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
               <div className="setup-section">
                 <div className="setup-section-head">
                   <div>
-                    <h2 className="setup-section-title">Linked Campaigns</h2>
-                    {isEdit && <p className="setup-section-sub">Campaigns currently using this template. To link or unlink campaigns, edit the individual campaign.</p>}
+                    <h2 className="setup-section-title">Linked Programs</h2>
+                    {isEdit && <p className="setup-section-sub">Programs currently using this template. To link or unlink programs, edit the individual program.</p>}
                   </div>
                 </div>
                 <div className="setup-section-body">
@@ -9695,10 +9695,10 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                       </svg>
                       <p style={{ font: "500 14px/20px var(--font-sans)", color: "var(--color-fg-default)", margin: "0 0 6px" }}>
-                        No campaigns linked yet
+                        No programs linked yet
                       </p>
                       <p style={{ font: "400 13px/18px var(--font-sans)", color: "var(--color-fg-secondary)", margin: 0, maxWidth: 400 }}>
-                        Save this template first, then go to a Campaign and select this template to link it. Linked campaigns will appear here automatically.
+                        Save this template first, then go to a Program and select this template to link it. Linked programs will appear here automatically.
                       </p>
                     </div>
                   ) : (
@@ -9776,7 +9776,7 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
                   </>}
                 </SRSection>
 
-                <SRSection title="Linked Campaigns" num={3} noEdit>
+                <SRSection title="Linked Programs" num={3} noEdit>
                   <LinkedCampaignsTable linkedIds={linkedIds} currentDesignId={initial?.id} />
                 </SRSection>
               </div>
@@ -9823,7 +9823,7 @@ function CreateSurveyDesign({ onCancel, onSave, initial }) {
               </svg>
             </div>
             <h2 className="activate-title">Template Saved!</h2>
-            <p className="activate-sub">"{d.name}" is ready to use in campaigns.</p>
+            <p className="activate-sub">"{d.name}" is ready to use in programs.</p>
           </div>
         </div>,
         document.body
@@ -9840,7 +9840,7 @@ function LinkedCampaignsTable({ linkedIds, currentDesignId }) {
     <div>
       {rows.length === 0 ? (
         <div style={{ padding: "var(--space-8)", textAlign: "center", color: "var(--color-fg-secondary)", font: "400 14px/20px var(--font-sans)", background: "var(--lyra-slate-50)", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border-subtle)" }}>
-          No campaigns are linked to this template yet.
+          No programs are linked to this template yet.
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", border: "1px solid var(--color-border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden" }}>
@@ -9851,7 +9851,7 @@ function LinkedCampaignsTable({ linkedIds, currentDesignId }) {
             background: "var(--lyra-slate-50)",
             borderBottom: "1px solid var(--color-border-subtle)",
           }}>
-            <span style={{ font: "500 11px/16px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Campaign</span>
+            <span style={{ font: "500 11px/16px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Program</span>
             <span style={{ font: "500 11px/16px var(--font-sans)", color: "var(--color-fg-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Status</span>
           </div>
           {/* Rows */}
@@ -10138,7 +10138,7 @@ function OntologyList({ ontologies, onEdit, onRemove, onNew }) {
           <thead>
             <tr>
               <th>Topic AI Model</th>
-              <th>Mapped campaigns</th>
+              <th>Mapped programs</th>
               <th>Last updated</th>
               <th style={{ width: 52 }}>Actions</th>
             </tr>
@@ -10191,7 +10191,7 @@ function OntologyList({ ontologies, onEdit, onRemove, onNew }) {
                     ) : (
                       <React.Fragment>
                         <div style={{ font: "500 14px/20px var(--font-sans)", color: "var(--color-fg-default)" }}>
-                          {mapped.length} {mapped.length === 1 ? "campaign" : "campaigns"}
+                          {mapped.length} {mapped.length === 1 ? "program" : "programs"}
                         </div>
                         <div style={{
                           font: "400 12px/16px var(--font-sans)",
@@ -10888,23 +10888,23 @@ const DASHBOARD_KPIS = [
     headline: '3 agents with 0% send rate detected',
     insightBullets: ['3 agents had 0% survey send rate last period','Silently pulling the team average down week over week','Agent-level alert notifies you same day','0 surveys handed off to AI Agent — the AI Agent handoff is not firing'],
     expectedImpact: ['Recover an estimated 300–400 missing surveys per month','Closes blind spots in agent performance coverage'],
-    action: 'Go to Admin → Campaign Setup → inspect AI Agent handoff step · Set agent send-rate alert', kind: 'default',
+    action: 'Go to Admin → Program Setup → inspect AI Agent handoff step · Set agent send-rate alert', kind: 'default',
   },
   {
     label: 'Outliers Detected', value: '3',
     csat: { current: '87', target: '60' },
     note: 'driven by 2 SLA breaches · billing queue routing failure',
-    headline: '2 SLA breaches · 1 campaign spike to replicate',
-    insightBullets: ['2 response rate drops linked to billing queue routing failure — SLA breached on both','Apr 22 spike tied to post-disruption campaign — pattern is repeatable','Each SLA breach correlates with a 5–8 point CSAT drop within 24 hours'],
-    expectedImpact: ['Resolving routing failure projected to recover CSAT from 60 → 80+ within 2 weeks','A/B test on campaign A4542 could replicate the Apr 22 87% response spike'],
-    action: 'Fix billing queue routing · A/B test Apr 22 campaign', kind: 'default',
+    headline: '2 SLA breaches · 1 program spike to replicate',
+    insightBullets: ['2 response rate drops linked to billing queue routing failure — SLA breached on both','Apr 22 spike tied to post-disruption program — pattern is repeatable','Each SLA breach correlates with a 5–8 point CSAT drop within 24 hours'],
+    expectedImpact: ['Resolving routing failure projected to recover CSAT from 60 → 80+ within 2 weeks','A/B test on program A4542 could replicate the Apr 22 87% response spike'],
+    action: 'Fix billing queue routing · A/B test Apr 22 program', kind: 'default',
   },
   {
     label: 'Top Intent Response Rate', value: '81%', subtitle: 'Flight Disruption',
     headline: 'Flight Disruption is your richest feedback',
     insightBullets: ['Flight Disruption generates the highest response rate at 81%','Personalized survey sent within 2hrs of resolution','A/B test: SMS delivery vs. email to find the top channel'],
-    expectedImpact: ['Disruption campaign could add 400+ high-quality responses per month','Channel winner from A/B test applies across all future disruption surveys'],
-    action: 'Launch disruption campaign · A/B test SMS vs. email', kind: 'positive',
+    expectedImpact: ['Disruption program could add 400+ high-quality responses per month','Channel winner from A/B test applies across all future disruption surveys'],
+    action: 'Launch disruption program · A/B test SMS vs. email', kind: 'positive',
   },
 ];
 
@@ -11014,10 +11014,10 @@ const DASHBOARD_OUTLIERS_DATA = [
     insightBullets: ['Storm caused mass flight cancellations for 6 hours on Apr 12','2,100 surveys were queued but never delivered','No automated alert fired — ops team discovered it manually'],
     expectedImpact: ['Real-time delivery alert would have caught this within 30 minutes','Estimated 800+ recoverable responses with a retry window'],
     action: 'Set delivery failure alert · Define retry window for undelivered surveys' },
-  { id: 'apr-22', date: 'Apr 22 — 87%', summary: 'Post-disruption recovery campaign drove 3× engagement. Flight disruption cohort over-represented.',
-    insightBullets: ['Post-disruption recovery campaign drove 3× the normal engagement','Flight disruption cohort was over-represented — signal is strong but skewed','This campaign pattern has not been tested against standard outreach'],
-    expectedImpact: ['A/B test on campaign A4542 could make the 87% spike repeatable','Isolating the cohort removes the skew and gives a clean performance read'],
-    action: 'Launch A/B test in campaign A4542' },
+  { id: 'apr-22', date: 'Apr 22 — 87%', summary: 'Post-disruption recovery program drove 3× engagement. Flight disruption cohort over-represented.',
+    insightBullets: ['Post-disruption recovery program drove 3× the normal engagement','Flight disruption cohort was over-represented — signal is strong but skewed','This program pattern has not been tested against standard outreach'],
+    expectedImpact: ['A/B test on program A4542 could make the 87% spike repeatable','Isolating the cohort removes the skew and gives a clean performance read'],
+    action: 'Launch A/B test in program A4542' },
   { id: 'may-7', date: 'May 7 — 22%', summary: 'Survey link broken in Web Widget after app update. Resolved in 4 hrs. Ticket CXQM-55892.',
     insightBullets: ['Survey link broken in Web Widget after an app update','Issue went undetected for 4 hours before manual escalation','Ticket CXQM-55892 resolved but no automated prevention in place'],
     expectedImpact: ['Health alert catches Web Widget failures within 1 hour of deployment','Prevents future app updates from silently breaking survey delivery'],
@@ -11160,8 +11160,8 @@ function ByIntentPanel({ expanded, onToggle }) {
       <div className="px-4 py-3 border-b border-black/10">
         <PanelInsightAccordion expanded={expanded} onToggle={onToggle} collapsed="High-stakes intents respond 2× more than routine calls"
           insightBullets={['Flight Disruption and Baggage Claim drive the highest response — passengers are emotionally invested','Booking Change and Seat Upgrade requests show near-zero engagement delta','General Inquiry sits 17pp below baseline — lowest motivation to respond']}
-          expectedImpact={['Prioritizing survey campaigns on disruption intents could add 400+ responses/month','Reducing survey noise on low-intent calls frees up QM review capacity']}
-          action="Launch targeted post-disruption survey campaign · Suppress surveys on General Inquiry calls"/>
+          expectedImpact={['Prioritizing survey programs on disruption intents could add 400+ responses/month','Reducing survey noise on low-intent calls frees up QM review capacity']}
+          action="Launch targeted post-disruption survey program · Suppress surveys on General Inquiry calls"/>
       </div>
       <div className="p-4 flex-1">
         <div className="space-y-4">
@@ -11202,8 +11202,8 @@ function ByCustomerTypePanel({ expanded, onToggle }) {
       <div className="px-4 py-3 border-b border-black/10">
         <PanelInsightAccordion expanded={expanded} onToggle={onToggle} collapsed="Business Frequent Flyers lead — Group Bookings are a structural outlier"
           insightBullets={['Business Frequent Flyers respond 18pp above baseline — consistent across all weeks and channels','Group Bookings are a structural outlier — survey reaches the organizer, not the individual traveler','First-Time Travelers at 47% — one bad experience determines their entire brand perception']}
-          expectedImpact={['Redirecting Group Booking surveys to individual travelers could recover 8pp response rate','Targeted re-engagement campaign for First-Time Travelers within 24hrs of journey could lift retention']}
-          action="Fix Group Booking survey routing · A/B test First-Time Traveler re-engagement campaign"/>
+          expectedImpact={['Redirecting Group Booking surveys to individual travelers could recover 8pp response rate','Targeted re-engagement program for First-Time Travelers within 24hrs of journey could lift retention']}
+          action="Fix Group Booking survey routing · A/B test First-Time Traveler re-engagement program"/>
       </div>
       <div className="p-4 flex-1">
         <div className="space-y-4">
@@ -11272,8 +11272,8 @@ Object.assign(window, { FeedbackIntelligenceDashboard });
 
 const FI_NAV = [
   { type: "leaf", icon: "dashboard", label: "Dashboard", key: "dashboard" },
-  { type: "group", icon: "campaigns", label: "Campaign Management", expanded: true, children: [
-    { label: "Survey Campaigns", key: "campaigns" },
+  { type: "group", icon: "campaigns", label: "Program Management", expanded: true, children: [
+    { label: "Programs", key: "campaigns" },
     { label: "Survey Templates", key: "designs" },
   ]},
   { type: "leaf", icon: "topics", label: "Ontology", key: "ontology" },
@@ -11379,7 +11379,7 @@ function App() {
             const newId = Date.now();
             const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
             setNewCampaigns(prev => [{ ...c, id: newId, created: today, updated: today, owner: "Maria Cohen", isNew: true }, ...prev]);
-            setToast({ icon: "check", msg: c.status === "active" ? `Campaign "${c.name}" is now live.` : `Campaign "${c.name}" saved as draft.` });
+            setToast({ icon: "check", msg: c.status === "active" ? `Program "${c.name}" is now live.` : `Program "${c.name}" saved as draft.` });
             setRoute({ ...route, view: "list", editCampaign: null });
           }}/>;
       } else if (route.view === "detail" && route.campaign) {
@@ -11425,7 +11425,7 @@ function App() {
             <h1>{FI_NAV.find(n => n.key === route.section)?.label || ""}</h1>
           </div>
           <div style={{ padding: 32, color: "var(--lyra-slate-500)", font: "400 14px/22px Inter", textAlign: "center" }}>
-            This area is part of Feedback Intelligence — wire-up coming after Survey Campaigns is reviewed.
+            This area is part of Feedback Intelligence — wire-up coming after Programs is reviewed.
           </div>
         </div>
       );

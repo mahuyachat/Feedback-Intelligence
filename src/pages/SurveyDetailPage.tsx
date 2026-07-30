@@ -26,7 +26,7 @@ export function SurveyDetailPage({
           className="inline-flex items-center gap-1 text-[12px] font-medium text-[#64748b] hover:text-[#0f172a] mb-3 outline-none focus:outline-none transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to campaign dashboard
+          Back to program dashboard
         </button>
         <div className="flex items-start justify-between gap-4">
           <div>

@@ -10,7 +10,7 @@ const VU_SCORES = [
 
 const VALIDATED_FEEDBACK = [
   { label: 'Rating', value: '3/5 ★★★☆☆' },
-  { label: 'Campaign', value: 'Retention Voice Q2' },
+  { label: 'Program', value: 'Retention Voice Q2' },
   { label: 'Q1', value: 'Was your issue resolved?' },
   { label: 'Answer 1', value: 'Yes' },
   { label: 'Q2', value: 'How would you rate your overall experience?' },

@@ -443,7 +443,7 @@ export function SurveyFlowPage({ onBackToLanding }: { onBackToLanding: () => voi
 
           <KeyValue k="Customer" v="James Carter" />
           <KeyValue k="Number" v="+1 (253) 334-8998" />
-          <KeyValue k="Campaign" v="Retention Voice Q2" />
+          <KeyValue k="Program" v="Retention Voice Q2" />
           <KeyValue k="Model · version" v="Telco tuned · v4 · Weights" />
           <KeyValue k="Started" v="9:15:42 AM" />
           <KeyValue k="Channel" v="Voice · IVR" />

@@ -1,8 +1,8 @@
 /* Feedback Intelligence — main app router and shell glue. */
 
 const FI_NAV = [
-  { type: "group", icon: "campaigns", label: "Campaign Management", expanded: true, children: [
-    { label: "Survey Campaigns", key: "campaigns" },
+  { type: "group", icon: "campaigns", label: "Program Management", expanded: true, children: [
+    { label: "Programs", key: "campaigns" },
     { label: "Surveys", key: "designs", isNew: true },
   ]},
   { type: "leaf", icon: "topics", label: "VU Score Model", isNew: true, key: "ontology" },
@@ -79,7 +79,7 @@ function App() {
           template={route.template || null}
           onCancel={() => setRoute({ ...route, view: "list" })}
           onSave={(c) => {
-            setToast({ icon: "check", msg: c.status === "active" ? `Campaign "${c.name}" is now live.` : `Campaign "${c.name}" saved as draft.` });
+            setToast({ icon: "check", msg: c.status === "active" ? `Program "${c.name}" is now live.` : `Program "${c.name}" saved as draft.` });
             setRoute({ ...route, view: "list" });
           }}/>;
       } else if (route.view === "detail" && route.campaign) {
@@ -115,7 +115,7 @@ function App() {
             <h1>{FI_NAV.find(n => n.key === route.section)?.label || ""}</h1>
           </div>
           <div style={{ padding: 32, color: "var(--lyra-slate-500)", font: "400 14px/22px Inter", textAlign: "center" }}>
-            This area is part of Feedback Intelligence — wire-up coming after Survey Campaigns is reviewed.
+            This area is part of Feedback Intelligence — wire-up coming after Programs is reviewed.
           </div>
         </div>
       );

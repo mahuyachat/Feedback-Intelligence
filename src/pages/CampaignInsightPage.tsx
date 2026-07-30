@@ -22,16 +22,16 @@ export function CampaignInsightPage({
           className="inline-flex items-center gap-1 text-[12px] font-medium text-[#64748b] hover:text-[#0f172a] mb-3 outline-none focus:outline-none transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to campaign dashboard
+          Back to program dashboard
         </button>
         <div className="flex items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4f46e5] mb-1">
               <Sparkles className="h-3 w-3" fill="#6366f1" />
-              Campaign Insight
+              Program Insight
             </div>
             <h1 className="text-[24px] font-semibold text-[#0f172a] leading-tight">
-              {campaign ? campaign.name : 'Campaign Insight'}
+              {campaign ? campaign.name : 'Program Insight'}
             </h1>
           </div>
         </div>
