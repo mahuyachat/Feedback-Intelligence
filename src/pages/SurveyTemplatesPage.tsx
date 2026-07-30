@@ -1976,38 +1976,6 @@ function CreateSurveyDesign({
                     </div>
                   )}
 
-                  {/* Digital Configuration */}
-                  {d.welcomeMode !== 'none' && (
-                    <div className="border border-[#E2E8F0] rounded-lg p-4 space-y-3">
-                      <p className="text-sm text-[#0F172A]">
-                        <span className="font-medium">Digital Configuration –</span>{' '}
-                        <span className="text-[#64748B]">Specify the labels for the action buttons on the survey introduction screen.</span>
-                      </p>
-                      <div className={cn('grid gap-4', d.welcomeMode === 'with-optout' ? 'grid-cols-2' : 'grid-cols-1 max-w-xs')}>
-                        <div>
-                          <label className="block text-sm font-medium text-[#0F172A] mb-1">Start Survey Button Label</label>
-                          <input
-                            className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce]"
-                            placeholder="Get Started"
-                            value={d.buttonToStart}
-                            onChange={e => set('buttonToStart', e.target.value)}
-                          />
-                        </div>
-                        {d.welcomeMode === 'with-optout' && (
-                          <div>
-                            <label className="block text-sm font-medium text-[#0F172A] mb-1">Decline Button Label</label>
-                            <input
-                              className="w-full px-3 py-2 text-sm border border-[#E2E8F0] rounded-lg bg-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#126bce] focus:ring-1 focus:ring-[#126bce]"
-                              placeholder="Not Today"
-                              value={d.buttonToOptOut}
-                              onChange={e => set('buttonToOptOut', e.target.value)}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
                 </div>
               </div>
 
