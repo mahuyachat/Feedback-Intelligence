@@ -433,7 +433,6 @@ function SurveyDesignsGrid({
             <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
               <th className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide">Survey template</th>
               <th className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide w-24">Status</th>
-              <th className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide">Channels</th>
               <th
                 className="text-left px-4 py-3 text-xs font-medium text-[#64748B] uppercase tracking-wide cursor-pointer select-none"
                 onClick={() => toggleSort('updated')}
@@ -473,7 +472,6 @@ function SurveyDesignsGrid({
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-4 text-sm text-[#0F172A]">{d.channel || 'Digital'}</td>
                 <td className="px-4 py-4">
                   <div className="text-sm text-[#0F172A]">{d.updated || <span className="text-[#94A3B8]">—</span>}</div>
                   {d.updated && <div className="text-xs text-[#64748B] mt-0.5">by {d.owner}</div>}
@@ -490,7 +488,7 @@ function SurveyDesignsGrid({
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#94A3B8]">
+                <td colSpan={4} className="px-4 py-8 text-center text-sm text-[#94A3B8]">
                   No templates match the current filter.
                 </td>
               </tr>
