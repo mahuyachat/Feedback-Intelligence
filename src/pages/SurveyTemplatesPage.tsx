@@ -60,6 +60,7 @@ interface QuestionItem {
   yesnoLabels?: string[]
   displayStyle?: string
   menuLabel?: string
+  scale?: string
   fallbackText: string
 }
 
@@ -1230,9 +1231,10 @@ function QuestionConfigModal({
   onSave: (updated: Partial<QuestionItem>) => void
   onClose: () => void
 }) {
+  const scalePointCount = def.type === 'nps' ? 11 : Number((item.scale || '1-5').split('-')[1]) || 5
   const [editedText, setEditedText] = useState(item.editedText ?? def.text)
   const [scaleLabels, setScaleLabels] = useState<string[]>(
-    item.scaleLabels && item.scaleLabels.length ? [...item.scaleLabels] : (def.type === 'nps' ? Array(11).fill('') : ['', '', '', '', ''])
+    item.scaleLabels && item.scaleLabels.length ? [...item.scaleLabels] : Array(scalePointCount).fill('')
   )
   const [yesnoLabels, setYesnoLabels] = useState<string[]>(item.yesnoLabels ?? ['Yes', 'No'])
 
@@ -1292,10 +1294,12 @@ function QuestionConfigModal({
 
           {/* Scale / NPS labels */}
           {(def.type === 'scale' || def.type === 'nps') && (() => {
-            const points = def.type === 'nps' ? Array.from({ length: 11 }, (_, i) => i) : [1, 2, 3, 4, 5]
+            const points = def.type === 'nps' ? Array.from({ length: 11 }, (_, i) => i) : Array.from({ length: scalePointCount }, (_, i) => i + 1)
             const defaultPlaceholders = def.type === 'nps'
               ? ['Not at all likely', '', '', '', '', '', '', '', '', '', 'Extremely likely']
-              : ['Very Bad', 'Bad', 'Neutral', 'Good', 'Excellent']
+              : scalePointCount === 5
+                ? ['Very Bad', 'Bad', 'Neutral', 'Good', 'Excellent']
+                : ['Very Bad', ...Array(scalePointCount - 2).fill(''), 'Excellent']
             return (
               <div>
                 <div style={{ font: '500 14px/20px Inter, sans-serif', color: '#0F172A', marginBottom: 12 }}>Edit Answer: Scale Labels</div>
@@ -1383,16 +1387,18 @@ function QuestionSettingsModal({
   onClose: () => void
 }) {
   const isIVR = channelLabel === 'IVR'
+  const hasScale = def.type === 'scale'
   const [displayStyle, setDisplayStyle] = useState(item.displayStyle || 'Quick Reply')
   const [menuLabel, setMenuLabel] = useState(item.menuLabel || '')
   const [fallbackText, setFallbackText] = useState(item.fallbackText || '')
+  const [scale, setScale] = useState(item.scale || '1-5')
   const [showPreview, setShowPreview] = useState(false)
-  const [activeSection, setActiveSection] = useState<'channel'>('channel')
+  const [activeSection, setActiveSection] = useState<'channel' | 'scale'>('channel')
 
   const questionText = item.editedText || def.text
 
   const handleSave = () => {
-    onSave({ displayStyle, menuLabel, fallbackText })
+    onSave(hasScale ? { displayStyle, menuLabel, fallbackText, scale } : { displayStyle, menuLabel, fallbackText })
     onClose()
   }
 
@@ -1433,6 +1439,17 @@ function QuestionSettingsModal({
                     </svg>
                   ),
                 },
+                ...(hasScale ? [{
+                  key: 'scale' as const,
+                  label: 'Question Scale',
+                  icon: (
+                    <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="5" y1="20" x2="5" y2="14"/>
+                      <line x1="12" y1="20" x2="12" y2="10"/>
+                      <line x1="19" y1="20" x2="19" y2="6"/>
+                    </svg>
+                  ),
+                }] : []),
               ]).map(nav => {
                 const active = activeSection === nav.key
                 return (
@@ -1452,7 +1469,24 @@ function QuestionSettingsModal({
 
             {/* Right content */}
             <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
-              {!isIVR ? (
+              {activeSection === 'scale' ? (
+                <div>
+                  <p style={{ font: '400 13px/20px Inter, sans-serif', color: '#0F172A', margin: '0 0 20px' }}>
+                    <span style={{ font: '600 13px/20px Inter, sans-serif', color: '#0F172A' }}>Question Scale –</span>{' '}
+                    <span style={{ color: '#64748B' }}>Choose the response scale for this question.</span>
+                  </p>
+                  <div>
+                    <div style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A', marginBottom: 8 }}>Scale</div>
+                    <select
+                      value={scale}
+                      onChange={e => setScale(e.target.value)}
+                      style={{ font: '400 13px/20px Inter, sans-serif', padding: '8px 12px', border: '1px solid #E2E8F0', borderRadius: 8, background: '#fff', outline: 'none', cursor: 'pointer' }}
+                    >
+                      {SCALE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </div>
+                </div>
+              ) : !isIVR ? (
                 <>
                   <div style={{ marginBottom: 20 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
