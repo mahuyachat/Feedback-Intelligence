@@ -165,6 +165,13 @@ const Q_TYPE_META: Record<string, { label: string; color: string; bg: string }> 
   text:   { label: 'Free Text',     color: '#64748B', bg: 'rgba(0,0,0,0.05)' },
 }
 
+const STATIC_QUESTION_TAGS: Record<string, { typeBadge: string; typeBadgeBg: string; metricBadge: string }> = {
+  q1: { typeBadge: 'OSAT',   typeBadgeBg: '#126bce', metricBadge: 'Overall Satisfaction' },
+  q2: { typeBadge: 'CSAT',   typeBadgeBg: '#126bce', metricBadge: 'CSAT' },
+  q3: { typeBadge: 'SELECT', typeBadgeBg: '#92400e', metricBadge: 'Single Select' },
+  q4: { typeBadge: 'TEXT',   typeBadgeBg: '#64748B', metricBadge: 'Verbatim' },
+}
+
 // ── AI-generated question metrics ───────────────────────────────────────────────
 
 const SCALE_OPTIONS = ['1-5', '1-7', '1-10']
@@ -2062,6 +2069,7 @@ function ChannelQuestionMode({
               const def = QUESTION_BANK.find(x => x.id === item.id) || AI_GENERATED_DEFS.find(x => x.id === item.id)
               if (!def) return null
               const tm = Q_TYPE_META[def.type] || Q_TYPE_META.text
+              const tag = STATIC_QUESTION_TAGS[item.id]
               return (
                 <div key={item.id} className="flex items-start gap-2.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-3">
                   <svg viewBox="0 0 16 16" width="14" height="14" fill="#94A3B8" className="flex-shrink-0 mt-1">
@@ -2083,7 +2091,16 @@ function ChannelQuestionMode({
                       </button>
                     </div>
                     <div className="mt-2">
-                      <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ color: tm.color, background: tm.bg }}>{tm.label}</span>
+                      {tag ? (
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded" style={{ background: tag.typeBadgeBg, color: '#fff' }}>
+                            {tag.typeBadge}
+                          </span>
+                          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E]">{tag.metricBadge}</span>
+                        </div>
+                      ) : (
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ color: tm.color, background: tm.bg }}>{tm.label}</span>
+                      )}
                     </div>
                     <div className="mt-2.5 flex items-center justify-end gap-3.5">
                       <button
