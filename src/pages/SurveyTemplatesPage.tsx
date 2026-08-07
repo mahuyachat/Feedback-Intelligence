@@ -1602,6 +1602,7 @@ function AiQuestionSettingsModal({
 }) {
   const meta = AI_METRIC_META[item.metric]
   const [scale, setScale] = useState(item.scale)
+  const [activeSection, setActiveSection] = useState<'channel' | 'scale'>('channel')
 
   const handleSave = () => {
     onSave({ scale })
@@ -1632,34 +1633,71 @@ function AiQuestionSettingsModal({
 
           {/* Left nav */}
           <div style={{ width: 190, flexShrink: 0, borderRight: '1px solid rgba(0,0,0,0.08)', padding: 12, overflowY: 'auto', background: '#F8FAFC' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 10px', borderRadius: 8, background: '#EFF6FF', marginBottom: 4 }}>
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 7, background: '#126bce', color: '#fff', flexShrink: 0 }}>
-                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="1.8" fill="none"/>
-                  <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="1.8" fill="none"/>
-                  <line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="1.8" fill="none"/>
-                </svg>
-              </span>
-              <span style={{ font: '600 13px/18px Inter, sans-serif', color: '#0F172A' }}>Channel Settings</span>
-            </div>
+            {([
+              {
+                key: 'channel' as const,
+                label: 'Channel Settings',
+                icon: (
+                  <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="1.8" fill="none"/>
+                    <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="1.8" fill="none"/>
+                    <line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="1.8" fill="none"/>
+                  </svg>
+                ),
+              },
+              {
+                key: 'scale' as const,
+                label: 'Question Scale',
+                icon: (
+                  <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="5" y1="20" x2="5" y2="14"/>
+                    <line x1="12" y1="20" x2="12" y2="10"/>
+                    <line x1="19" y1="20" x2="19" y2="6"/>
+                  </svg>
+                ),
+              },
+            ]).map(nav => {
+              const active = activeSection === nav.key
+              return (
+                <button
+                  key={nav.key}
+                  onClick={() => setActiveSection(nav.key)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 10px', borderRadius: 8, border: 'none', background: active ? '#EFF6FF' : 'transparent', cursor: 'pointer', marginBottom: 4, textAlign: 'left' }}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 7, background: active ? '#126bce' : 'transparent', color: active ? '#fff' : '#94A3B8', flexShrink: 0 }}>
+                    {nav.icon}
+                  </span>
+                  <span style={{ font: active ? '600 13px/18px Inter, sans-serif' : '400 13px/18px Inter, sans-serif', color: active ? '#0F172A' : '#64748B' }}>{nav.label}</span>
+                </button>
+              )
+            })}
           </div>
 
           {/* Right content */}
           <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
-            <p className="text-sm text-[#0F172A]" style={{ marginBottom: 20 }}>
-              <span className="font-medium">{meta.title} –</span>{' '}
-              <span className="text-[#64748B]">Configure how this question is scored and delivered.</span>
-            </p>
-            <div>
-              <div className="text-sm font-medium text-[#0F172A] mb-2">Scale</div>
-              <select
-                value={scale}
-                onChange={e => setScale(e.target.value)}
-                className="text-sm border border-[#E2E8F0] rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-[#126bce] cursor-pointer"
-              >
-                {SCALE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
-            </div>
+            {activeSection === 'channel' ? (
+              <p className="text-sm text-[#0F172A]">
+                <span className="font-medium">{meta.title} –</span>{' '}
+                <span className="text-[#64748B]">Configure how this question is delivered to the customer.</span>
+              </p>
+            ) : (
+              <div>
+                <p className="text-sm text-[#0F172A]" style={{ marginBottom: 20 }}>
+                  <span className="font-medium">{meta.title} –</span>{' '}
+                  <span className="text-[#64748B]">Choose the response scale for this question.</span>
+                </p>
+                <div>
+                  <div className="text-sm font-medium text-[#0F172A] mb-2">Scale</div>
+                  <select
+                    value={scale}
+                    onChange={e => setScale(e.target.value)}
+                    className="text-sm border border-[#E2E8F0] rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-[#126bce] cursor-pointer"
+                  >
+                    {SCALE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
