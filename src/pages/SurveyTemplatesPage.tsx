@@ -1882,10 +1882,6 @@ function ChannelQuestionMode({
     onAiQuestionsChange(aiQuestions.filter(q => q.id !== id))
   }
 
-  const updateAiQuestionScale = (id: string, scale: string) => {
-    onAiQuestionsChange(aiQuestions.map(q => q.id === id ? { ...q, scale } : q))
-  }
-
   const handleWizardSave = (questions: QuestionItem[]) => {
     onSelectedChange(questions)
     onModeChange('standard')
@@ -2025,13 +2021,7 @@ function ChannelQuestionMode({
                     {meta.isScale && (
                       <div className="flex items-center gap-2 mt-3">
                         <span className="text-xs font-medium text-[#64748B]">Scale</span>
-                        <select
-                          value={q.scale}
-                          onChange={e => updateAiQuestionScale(q.id, e.target.value)}
-                          className="text-sm border border-[#E2E8F0] rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:border-[#126bce] cursor-pointer"
-                        >
-                          {SCALE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-                        </select>
+                        <span className="text-sm text-[#0F172A]">{q.scale}</span>
                       </div>
                     )}
                   </div>
