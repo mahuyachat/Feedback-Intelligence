@@ -1052,6 +1052,7 @@ function QuestionWizard({
               )}
               {available.map(q => {
                 const tm = Q_TYPE_META[q.type] || Q_TYPE_META.text
+                const tag = STATIC_QUESTION_TAGS[q.id]
                 return (
                   <div key={q.id}
                     draggable
@@ -1078,7 +1079,14 @@ function QuestionWizard({
                         </button>
                       </div>
                       <div style={{ marginTop: 8 }}>
-                        <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999 }}>{tm.label}</span>
+                        {tag ? (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <span style={{ font: '700 10px/14px Inter, sans-serif', textTransform: 'uppercase', letterSpacing: '0.03em', padding: '2px 7px', borderRadius: 5, background: tag.typeBadgeBg, color: '#fff' }}>{tag.typeBadge}</span>
+                            <span style={{ font: '500 11px/14px Inter, sans-serif', padding: '2px 9px', borderRadius: 999, background: '#CCFBF1', color: '#0F766E' }}>{tag.metricBadge}</span>
+                          </div>
+                        ) : (
+                          <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999 }}>{tm.label}</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1113,6 +1121,7 @@ function QuestionWizard({
                 if (!q) return null
                 const isOver = dragOverIdx === idx
                 const tm = Q_TYPE_META[q.type] || Q_TYPE_META.text
+                const tag = STATIC_QUESTION_TAGS[q.id]
                 return (
                   <div key={item.id}>
                     {isOver && <div style={{ height: 3, borderRadius: 2, background: '#126bce', margin: '0 0 6px' }}/>}
@@ -1143,7 +1152,14 @@ function QuestionWizard({
                           </button>
                         </div>
                         <div style={{ marginTop: 8 }}>
-                          <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999 }}>{tm.label}</span>
+                          {tag ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                              <span style={{ font: '700 10px/14px Inter, sans-serif', textTransform: 'uppercase', letterSpacing: '0.03em', padding: '2px 7px', borderRadius: 5, background: tag.typeBadgeBg, color: '#fff' }}>{tag.typeBadge}</span>
+                              <span style={{ font: '500 11px/14px Inter, sans-serif', padding: '2px 9px', borderRadius: 999, background: '#CCFBF1', color: '#0F766E' }}>{tag.metricBadge}</span>
+                            </div>
+                          ) : (
+                            <span style={{ font: '500 11px/14px Inter, sans-serif', color: tm.color, background: tm.bg, padding: '2px 7px', borderRadius: 999 }}>{tm.label}</span>
+                          )}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 14, marginTop: 10 }}>
                           <button
