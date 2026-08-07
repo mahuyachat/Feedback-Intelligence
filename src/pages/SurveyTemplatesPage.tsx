@@ -38,7 +38,17 @@ interface SurveyDesign {
   questionModeIVR: 'ai' | 'standard'
   standardQuestionsDigital: QuestionItem[]
   standardQuestionsIVR: QuestionItem[]
+  aiQuestionsDigital: AiQuestionInstance[]
+  aiQuestionsIVR: AiQuestionInstance[]
   sendGenericQuestion?: boolean
+}
+
+type AiMetricKey = 'csat' | 'overall_satisfaction' | 'agent_satisfaction' | 'verbatim'
+
+interface AiQuestionInstance {
+  id: string
+  metric: AiMetricKey
+  scale: string
 }
 
 interface QuestionItem {
@@ -92,6 +102,8 @@ const SEED_DESIGNS: SurveyDesign[] = [
     questionModeIVR: 'ai',
     standardQuestionsDigital: [],
     standardQuestionsIVR: [],
+    aiQuestionsDigital: defaultAiQuestions(),
+    aiQuestionsIVR: defaultAiQuestions(),
   },
 ]
 
@@ -113,6 +125,8 @@ const DEFAULT_DESIGN: SurveyDesign = {
   questionModeIVR: 'ai',
   standardQuestionsDigital: [],
   standardQuestionsIVR: [],
+  aiQuestionsDigital: defaultAiQuestions(),
+  aiQuestionsIVR: defaultAiQuestions(),
   defaultScaleQuestion: 'On a scale of 1 to 5, how would you rate your experience today?',
   defaultCommentQuestion: 'What could we have done better?',
   maxQuestions: 2,
@@ -147,6 +161,58 @@ const Q_TYPE_META: Record<string, { label: string; color: string; bg: string }> 
   yesno:  { label: 'Yes / No',      color: '#166534', bg: '#dcfce7' },
   select: { label: 'Single Select', color: '#92400e', bg: '#fef3c7' },
   text:   { label: 'Free Text',     color: '#64748B', bg: 'rgba(0,0,0,0.05)' },
+}
+
+// ── AI-generated question metrics ───────────────────────────────────────────────
+
+const SCALE_OPTIONS = ['1-5', '1-7', '1-10']
+
+const AI_METRIC_META: Record<AiMetricKey, { title: string; typeBadge: string; typeBadgeBg: string; metricBadge: string; description: string; isScale: boolean }> = {
+  csat: {
+    title: 'CSAT question',
+    typeBadge: 'CSAT',
+    typeBadgeBg: '#126bce',
+    metricBadge: 'CSAT',
+    description: 'Scored satisfaction question, worded from the detected topic.',
+    isScale: true,
+  },
+  overall_satisfaction: {
+    title: 'Overall satisfaction question',
+    typeBadge: 'CSAT',
+    typeBadgeBg: '#126bce',
+    metricBadge: 'Overall Satisfaction',
+    description: "Scored satisfaction question about the customer's overall experience.",
+    isScale: true,
+  },
+  agent_satisfaction: {
+    title: 'Agent satisfaction question',
+    typeBadge: 'CSAT',
+    typeBadgeBg: '#126bce',
+    metricBadge: 'Agent Satisfaction',
+    description: 'Scored satisfaction question about the agent who helped.',
+    isScale: true,
+  },
+  verbatim: {
+    title: 'Verbatim question',
+    typeBadge: 'TEXT',
+    typeBadgeBg: '#64748B',
+    metricBadge: 'Themed verbatim',
+    description: 'Open text follow-up, prompted from what the customer just contacted about.',
+    isScale: false,
+  },
+}
+
+const AI_ADD_MENU: { metric: AiMetricKey; label: string }[] = [
+  { metric: 'overall_satisfaction', label: 'Overall Satisfaction Question' },
+  { metric: 'agent_satisfaction', label: 'Agent Satisfaction Question' },
+  { metric: 'verbatim', label: 'Verbatim Question' },
+]
+
+function defaultAiQuestions(): AiQuestionInstance[] {
+  return [
+    { id: 'ai-csat-default', metric: 'csat', scale: '1-5' },
+    { id: 'ai-verbatim-default', metric: 'verbatim', scale: '1-5' },
+  ]
 }
 
 // ── DesignRowActions ──────────────────────────────────────────────────────────
@@ -1523,6 +1589,91 @@ function QuestionSettingsModal({
   )
 }
 
+// ── AiQuestionSettingsModal ─────────────────────────────────────────────────────
+
+function AiQuestionSettingsModal({
+  item,
+  onClose,
+  onSave,
+}: {
+  item: AiQuestionInstance
+  onClose: () => void
+  onSave: (updated: Partial<AiQuestionInstance>) => void
+}) {
+  const meta = AI_METRIC_META[item.metric]
+  const [scale, setScale] = useState(item.scale)
+
+  const handleSave = () => {
+    onSave({ scale })
+    onClose()
+  }
+
+  return createPortal(
+    <div
+      style={{ position: 'fixed', inset: 0, zIndex: 950, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
+      onClick={e => { if (e.target === e.currentTarget) onClose() }}
+    >
+      <div
+        style={{ background: '#fff', width: '100%', maxWidth: 900, margin: 32, borderRadius: 16, boxShadow: '0 20px 48px rgba(0,0,0,0.18)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
+          <h2 style={{ font: '600 17px/22px Inter, sans-serif', color: '#0F172A', margin: 0 }}>Question Settings</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4, borderRadius: 6 }}>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* Body */}
+        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', minHeight: 460 }}>
+
+          {/* Left nav */}
+          <div style={{ width: 190, flexShrink: 0, borderRight: '1px solid rgba(0,0,0,0.08)', padding: 12, overflowY: 'auto', background: '#F8FAFC' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 10px', borderRadius: 8, background: '#EFF6FF', marginBottom: 4 }}>
+              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 7, background: '#126bce', color: '#fff', flexShrink: 0 }}>
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="1.8" fill="none"/>
+                  <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="1.8" fill="none"/>
+                  <line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="1.8" fill="none"/>
+                </svg>
+              </span>
+              <span style={{ font: '600 13px/18px Inter, sans-serif', color: '#0F172A' }}>Channel Settings</span>
+            </div>
+          </div>
+
+          {/* Right content */}
+          <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
+            <p className="text-sm text-[#0F172A]" style={{ marginBottom: 20 }}>
+              <span className="font-medium">{meta.title} –</span>{' '}
+              <span className="text-[#64748B]">Configure how this question is scored and delivered.</span>
+            </p>
+            <div>
+              <div className="text-sm font-medium text-[#0F172A] mb-2">Scale</div>
+              <select
+                value={scale}
+                onChange={e => setScale(e.target.value)}
+                className="text-sm border border-[#E2E8F0] rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-[#126bce] cursor-pointer"
+              >
+                {SCALE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '16px 24px', borderTop: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }}>
+          <button onClick={onClose} style={{ padding: '8px 18px', border: '1px solid #E2E8F0', background: '#fff', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>Cancel</button>
+          <button onClick={handleSave} style={{ padding: '8px 18px', background: '#126bce', border: 'none', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#fff' }}>Save Changes</button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
 // ── ChannelQuestionMode ────────────────────────────────────────────────────────
 
 function ChannelQuestionMode({
@@ -1531,20 +1682,53 @@ function ChannelQuestionMode({
   onModeChange,
   selected,
   onSelectedChange,
+  aiQuestions,
+  onAiQuestionsChange,
 }: {
   label: string
   mode: 'ai' | 'standard'
   onModeChange: (m: 'ai' | 'standard') => void
   selected: QuestionItem[]
   onSelectedChange: (items: QuestionItem[]) => void
+  aiQuestions: AiQuestionInstance[]
+  onAiQuestionsChange: (items: AiQuestionInstance[]) => void
 }) {
   const [wizardOpen, setWizardOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<QuestionItem | null>(null)
   const [editingSettingsItem, setEditingSettingsItem] = useState<QuestionItem | null>(null)
+  const [addMenuOpen, setAddMenuOpen] = useState(false)
+  const [editingAiQuestion, setEditingAiQuestion] = useState<AiQuestionInstance | null>(null)
+  const addMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!addMenuOpen) return
+    function onDocClick(e: MouseEvent) {
+      if (addMenuRef.current && !addMenuRef.current.contains(e.target as Node)) setAddMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onDocClick)
+    return () => document.removeEventListener('mousedown', onDocClick)
+  }, [addMenuOpen])
 
   const handleModeClick = (opt: 'ai' | 'standard') => {
-    if (opt === 'standard') setWizardOpen(true)
-    else onModeChange('ai')
+    if (opt === 'standard') {
+      setWizardOpen(true)
+    } else {
+      onModeChange('ai')
+      if (aiQuestions.length === 0) onAiQuestionsChange(defaultAiQuestions())
+    }
+  }
+
+  const addAiQuestion = (metric: AiMetricKey) => {
+    onAiQuestionsChange([...aiQuestions, { id: `ai-${metric}-${aiQuestions.length}-${Math.random().toString(36).slice(2, 8)}`, metric, scale: '1-5' }])
+    setAddMenuOpen(false)
+  }
+
+  const removeAiQuestion = (id: string) => {
+    onAiQuestionsChange(aiQuestions.filter(q => q.id !== id))
+  }
+
+  const updateAiQuestionScale = (id: string, scale: string) => {
+    onAiQuestionsChange(aiQuestions.map(q => q.id === id ? { ...q, scale } : q))
   }
 
   const handleWizardSave = (questions: QuestionItem[]) => {
@@ -1597,6 +1781,15 @@ function ChannelQuestionMode({
           />
         )
       })()}
+      {editingAiQuestion && (
+        <AiQuestionSettingsModal
+          item={editingAiQuestion}
+          onClose={() => setEditingAiQuestion(null)}
+          onSave={updated => {
+            onAiQuestionsChange(aiQuestions.map(q => q.id === editingAiQuestion.id ? { ...q, ...updated } : q))
+          }}
+        />
+      )}
       <div>
         <div className="text-sm font-medium text-[#0F172A] mb-3">
           Select Question Mode <span className="text-[#dc2626]">*</span>
@@ -1626,6 +1819,97 @@ function ChannelQuestionMode({
             )
           })}
         </div>
+
+        {mode === 'ai' && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#E2E8F0]">
+              <span className="text-sm font-semibold text-[#0F172A]">Questions</span>
+              <span className="text-[11px] font-medium text-[#94A3B8] uppercase tracking-wide">
+                {aiQuestions.length} question{aiQuestions.length !== 1 ? 's' : ''} per survey
+              </span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {aiQuestions.map(q => {
+                const meta = AI_METRIC_META[q.metric]
+                return (
+                  <div key={q.id} className="rounded-lg border border-[#E2E8F0] bg-white p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded" style={{ background: meta.typeBadgeBg, color: '#fff' }}>
+                          {meta.typeBadge}
+                        </span>
+                        <span className="text-sm font-semibold text-[#0F172A]">{meta.title}</span>
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E]">{meta.metricBadge}</span>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        {meta.isScale && (
+                          <button
+                            onClick={() => setEditingAiQuestion(q)}
+                            title="Settings"
+                            className="flex items-center justify-center w-8 h-8 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F8FAFC] transition-colors"
+                          >
+                            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <circle cx="12" cy="12" r="3"/>
+                              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => removeAiQuestion(q.id)}
+                          title="Remove"
+                          className="flex items-center justify-center w-8 h-8 rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#dc2626] transition-colors"
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                            <path d="M10 11v6M14 11v6"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs text-[#64748B] mt-1.5">{meta.description}</p>
+                    {meta.isScale && (
+                      <div className="flex items-center gap-2 mt-3">
+                        <span className="text-xs font-medium text-[#64748B]">Scale</span>
+                        <select
+                          value={q.scale}
+                          onChange={e => updateAiQuestionScale(q.id, e.target.value)}
+                          className="text-sm border border-[#E2E8F0] rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:border-[#126bce] cursor-pointer"
+                        >
+                          {SCALE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="relative mt-3 w-fit" ref={addMenuRef}>
+              <button
+                onClick={() => setAddMenuOpen(o => !o)}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#126bce] hover:underline bg-transparent border-none cursor-pointer p-0"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add question
+              </button>
+              {addMenuOpen && (
+                <div className="absolute left-0 top-full mt-1 z-20 min-w-[220px] bg-white rounded-lg shadow-lg border border-[#E2E8F0] py-1">
+                  {AI_ADD_MENU.map(item => (
+                    <button
+                      key={item.metric}
+                      onClick={() => addAiQuestion(item.metric)}
+                      className="w-full text-left px-3 py-2 text-sm text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {mode === 'standard' && selected.length > 0 && (
           <div className="mt-4 flex flex-col gap-2">
@@ -1992,6 +2276,8 @@ function CreateSurveyDesign({
                       onModeChange={v => set('questionModeDigital', v)}
                       selected={d.standardQuestionsDigital}
                       onSelectedChange={v => set('standardQuestionsDigital', v)}
+                      aiQuestions={d.aiQuestionsDigital}
+                      onAiQuestionsChange={v => set('aiQuestionsDigital', v)}
                     />
                   )}
                   {d.channel === 'IVR' && (
@@ -2001,6 +2287,8 @@ function CreateSurveyDesign({
                       onModeChange={v => set('questionModeIVR', v)}
                       selected={d.standardQuestionsIVR}
                       onSelectedChange={v => set('standardQuestionsIVR', v)}
+                      aiQuestions={d.aiQuestionsIVR}
+                      onAiQuestionsChange={v => set('aiQuestionsIVR', v)}
                     />
                   )}
                 </div>
