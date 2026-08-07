@@ -49,6 +49,8 @@ interface AiQuestionInstance {
   id: string
   metric: AiMetricKey
   scale: string
+  displayStyle: string
+  listPickerLabel: string
 }
 
 interface QuestionItem {
@@ -210,8 +212,8 @@ const AI_ADD_MENU: { metric: AiMetricKey; label: string }[] = [
 
 function defaultAiQuestions(): AiQuestionInstance[] {
   return [
-    { id: 'ai-csat-default', metric: 'csat', scale: '1-5' },
-    { id: 'ai-verbatim-default', metric: 'verbatim', scale: '1-5' },
+    { id: 'ai-csat-default', metric: 'csat', scale: '1-5', displayStyle: 'Quick Reply', listPickerLabel: '' },
+    { id: 'ai-verbatim-default', metric: 'verbatim', scale: '1-5', displayStyle: 'Quick Reply', listPickerLabel: '' },
   ]
 }
 
@@ -1602,14 +1604,20 @@ function AiQuestionSettingsModal({
 }) {
   const meta = AI_METRIC_META[item.metric]
   const [scale, setScale] = useState(item.scale)
+  const [displayStyle, setDisplayStyle] = useState(item.displayStyle || 'Quick Reply')
+  const [listPickerLabel, setListPickerLabel] = useState(item.listPickerLabel || '')
+  const [showPreview, setShowPreview] = useState(false)
   const [activeSection, setActiveSection] = useState<'channel' | 'scale'>('channel')
+  const scaleMax = Number(scale.split('-')[1]) || 5
+  const scalePoints = Array.from({ length: scaleMax }, (_, i) => String(i + 1))
 
   const handleSave = () => {
-    onSave({ scale })
+    onSave({ scale, displayStyle, listPickerLabel })
     onClose()
   }
 
   return createPortal(
+    <>
     <div
       style={{ position: 'fixed', inset: 0, zIndex: 950, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.48)' }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
@@ -1676,10 +1684,59 @@ function AiQuestionSettingsModal({
           {/* Right content */}
           <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
             {activeSection === 'channel' ? (
-              <p className="text-sm text-[#0F172A]">
-                <span className="font-medium">{meta.title} –</span>{' '}
-                <span className="text-[#64748B]">Configure how this question is delivered to the customer.</span>
-              </p>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                  <div style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>
+                    Digital Display Style <span style={{ color: '#dc2626' }}>*</span>
+                  </div>
+                  <button
+                    onClick={() => setShowPreview(true)}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', padding: 0, whiteSpace: 'nowrap', color: '#126bce', cursor: 'pointer', font: '400 13px/18px Inter, sans-serif' }}
+                  >
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/>
+                    </svg>
+                    Preview
+                  </button>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  {([
+                    { v: 'Quick Reply', desc: 'Customer taps a button to answer' },
+                    { v: 'List Picker', desc: 'Customer selects from a scrollable list' },
+                  ] as { v: string; desc: string }[]).map(({ v, desc }) => {
+                    const active = displayStyle === v
+                    return (
+                      <label key={v}
+                        style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 10, border: `1.5px solid ${active ? '#126bce' : '#E2E8F0'}`, background: active ? '#EFF6FF' : '#fff', cursor: 'pointer' }}
+                        onClick={() => setDisplayStyle(v)}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <div style={{ width: 16, height: 16, borderRadius: '50%', border: `2px solid ${active ? '#126bce' : '#CBD5E1'}`, background: active ? '#126bce' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                            {active && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }}/>}
+                          </div>
+                          <span style={{ font: '500 13px/18px Inter, sans-serif', color: '#0F172A' }}>{v}</span>
+                        </div>
+                        <p style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', margin: 0, paddingLeft: 24 }}>{desc}</p>
+                      </label>
+                    )
+                  })}
+                </div>
+                {displayStyle === 'List Picker' && (
+                  <div style={{ marginTop: 12 }}>
+                    <label style={{ display: 'block', font: '500 13px/18px Inter, sans-serif', color: '#0F172A', marginBottom: 6 }}>
+                      List Picker Label<span style={{ color: '#dc2626', marginLeft: 2 }}>*</span>
+                    </label>
+                    <input
+                      style={{ font: '400 13px/20px Inter, sans-serif', padding: '8px 10px', width: '100%', border: '1px solid #E2E8F0', borderRadius: 8, outline: 'none' }}
+                      maxLength={20}
+                      placeholder="Rate your experience"
+                      value={listPickerLabel}
+                      onChange={e => setListPickerLabel(e.target.value)}
+                    />
+                    <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#94A3B8', marginTop: 6 }}>{listPickerLabel.length}/20 characters</div>
+                  </div>
+                )}
+              </div>
             ) : (
               <div>
                 <p className="text-sm text-[#0F172A]" style={{ marginBottom: 20 }}>
@@ -1707,7 +1764,67 @@ function AiQuestionSettingsModal({
           <button onClick={handleSave} style={{ padding: '8px 18px', background: '#126bce', border: 'none', borderRadius: 8, cursor: 'pointer', font: '500 13px/18px Inter, sans-serif', color: '#fff' }}>Save Changes</button>
         </div>
       </div>
-    </div>,
+    </div>
+
+    {showPreview && (
+      <div
+        style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.40)' }}
+        onClick={() => setShowPreview(false)}
+      >
+        <div
+          style={{ background: '#fff', borderRadius: 16, padding: '28px 28px 24px', width: 380, boxShadow: '0px 12px 24px rgba(0,0,0,0.12)' }}
+          onClick={e => e.stopPropagation()}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+            <div>
+              <div style={{ font: '600 15px/20px Inter, sans-serif', color: '#0F172A' }}>
+                {displayStyle === 'Quick Reply' ? 'Quick Reply' : 'List Picker'} Preview
+              </div>
+              <div style={{ font: '400 12px/16px Inter, sans-serif', color: '#64748B', marginTop: 2 }}>How customers will see this question</div>
+            </div>
+            <button onClick={() => setShowPreview(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: 4 }}>
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <line x1="12" y1="4" x2="4" y2="12"/><line x1="4" y1="4" x2="12" y2="12"/>
+              </svg>
+            </button>
+          </div>
+          <div style={{ background: '#f5f7f9', borderRadius: 12, padding: '16px 14px', border: '1px solid rgba(0,0,0,0.08)' }}>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+              <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#126bce', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="white"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="white"/></svg>
+              </div>
+              <div style={{ background: '#fff', borderRadius: '4px 12px 12px 12px', padding: '10px 12px', font: '400 13px/18px Inter, sans-serif', color: '#0F172A', boxShadow: '0 1px 2px rgba(0,0,0,0.06)', maxWidth: 260 }}>
+                {`On a scale of 1 to ${scaleMax}, how would you rate your experience today?`}
+              </div>
+            </div>
+            {displayStyle === 'Quick Reply' ? (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingLeft: 36 }}>
+                {scalePoints.map(n => (
+                  <div key={n} style={{ background: '#fff', border: '1px solid #126bce', borderRadius: 20, padding: '6px 14px', font: '500 13px/18px Inter, sans-serif', color: '#126bce', cursor: 'pointer' }}>{n}</div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ paddingLeft: 36 }}>
+                <div style={{ background: '#fff', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.08)' }}>
+                  {listPickerLabel && (
+                    <div style={{ padding: '8px 14px', font: '500 11px/16px Inter, sans-serif', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(0,0,0,0.06)', background: '#f5f7f9' }}>
+                      {listPickerLabel}
+                    </div>
+                  )}
+                  {scalePoints.map((r, i, arr) => (
+                    <div key={r} style={{ padding: '10px 14px', font: '400 13px/18px Inter, sans-serif', color: '#0F172A', borderBottom: i < arr.length - 1 ? '1px solid rgba(0,0,0,0.06)' : 'none', cursor: 'pointer' }}>{r}</div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          <div style={{ marginTop: 16, font: '400 12px/16px Inter, sans-serif', color: '#64748B', textAlign: 'center' }}>
+            Click outside or press × to close
+          </div>
+        </div>
+      </div>
+    )}
+    </>,
     document.body
   )
 }
@@ -1757,7 +1874,7 @@ function ChannelQuestionMode({
   }
 
   const addAiQuestion = (metric: AiMetricKey) => {
-    onAiQuestionsChange([...aiQuestions, { id: `ai-${metric}-${aiQuestions.length}-${Math.random().toString(36).slice(2, 8)}`, metric, scale: '1-5' }])
+    onAiQuestionsChange([...aiQuestions, { id: `ai-${metric}-${aiQuestions.length}-${Math.random().toString(36).slice(2, 8)}`, metric, scale: '1-5', displayStyle: 'Quick Reply', listPickerLabel: '' }])
     setAddMenuOpen(false)
   }
 
